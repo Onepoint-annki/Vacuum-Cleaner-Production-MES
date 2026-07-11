@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; width: 100%; min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif; color: #303133; background: #f5f7fb; }
+a { color: inherit; text-decoration: none; }
+.page { padding: 18px; }
+.page-card { border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.04); }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.page-title { margin: 0; font-size: 20px; font-weight: 650; color: #1f2d3d; }
+.page-desc { margin: 6px 0 0; color: #7a8797; font-size: 13px; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.table-empty { color: #909399; }
+.form-tip { color: #909399; font-size: 12px; margin-top: 4px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.stat-card { padding: 18px; border-radius: 10px; background: #fff; border: 1px solid #ebeef5; }
+.stat-label { color: #7a8797; font-size: 13px; }
+.stat-value { margin-top: 10px; color: #1f2d3d; font-size: 26px; font-weight: 700; word-break: break-all; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+@media (max-width: 768px) { .page { padding: 12px; } .two-col { grid-template-columns: 1fr; } }
