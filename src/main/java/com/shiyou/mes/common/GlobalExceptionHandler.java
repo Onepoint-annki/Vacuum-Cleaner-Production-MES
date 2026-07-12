@@ -4,14 +4,13 @@ import com.shiyou.mes.exception.BusinessException;
 import com.shiyou.mes.exception.JwtException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.stream.Collectors;
 
@@ -31,33 +30,41 @@ public class GlobalExceptionHandler {
         return ResultData.fail(ResultCode.TOKEN_ERROR, e.getMessage());
     }
 
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResultData handleDuplicateKey(DuplicateKeyException e) {
+        String msg = e.getMessage();
+        if (msg != null) {
+            if (msg.contains("uk_employee_no")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工号已重复");
+            if (msg.contains("uk_equipment_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "设备编码已重复");
+            if (msg.contains("uk_material_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "物料编码已重复");
+            if (msg.contains("uk_process_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工序编码已重复");
+            if (msg.contains("uk_work_order_no")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工单编号已重复");
+            if (msg.contains("uk_quality_sn")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "该产品已登记质检结果");
+            if (msg.contains("uk_storage_sn")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "该产品已入库");
+        }
+        return ResultData.fail(ResultCode.BUSINESS_ERROR, "编码或唯一字段已重复");
+    }
+
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
     public ResultData handleValidationException(Exception e) {
         String errorMsg;
         if (e instanceof MethodArgumentNotValidException ex) {
-            errorMsg = ex.getBindingResult().getFieldErrors().stream()
-                    .map(FieldError::getDefaultMessage)
-                    .collect(Collectors.joining("; "));
+            errorMsg = ex.getBindingResult().getFieldErrors().stream().map(FieldError::getDefaultMessage).collect(Collectors.joining("；"));
         } else {
             BindException ex = (BindException) e;
-            errorMsg = ex.getFieldErrors().stream()
-                    .map(FieldError::getDefaultMessage)
-                    .collect(Collectors.joining("; "));
+            errorMsg = ex.getFieldErrors().stream().map(FieldError::getDefaultMessage).collect(Collectors.joining("；"));
         }
-        log.warn("validation exception: {}", errorMsg);
-        return ResultData.fail(ResultCode.PARAM_ERROR, errorMsg);
+        return ResultData.fail(ResultCode.PARAM_ERROR, errorMsg.isBlank() ? "参数错误" : errorMsg);
     }
 
-    @ExceptionHandler(NoHandlerFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ResultData handle404Exception(NoHandlerFoundException e) {
-        log.warn("404 not found: {}", e.getRequestURL());
-        return ResultData.fail(ResultCode.NOT_FOUND);
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResultData handleJsonException(HttpMessageNotReadableException e) {
+        return ResultData.fail(ResultCode.PARAM_ERROR, "请求数据格式错误，请检查日期、数字等字段");
     }
 
     @ExceptionHandler(Exception.class)
     public ResultData handleSystemException(Exception e) {
         log.error("system exception", e);
-        return ResultData.fail(ResultCode.FAILED);
+        return ResultData.fail(ResultCode.FAILED, e.getMessage() == null ? ResultCode.FAILED.getMessage() : e.getMessage());
     }
 }

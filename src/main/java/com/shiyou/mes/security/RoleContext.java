@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 public final class RoleContext {
     public static final String ROLE_ATTRIBUTE = "role";
     public static final String EMPLOYEE_ID_ATTRIBUTE = "employeeId";
-    public static final String USERNAME_ATTRIBUTE = "username";
+    public static final String USERNAME_ATTRIBUTE = "empNo";
     public static final String EMP_NAME_ATTRIBUTE = "empName";
 
     private RoleContext() {
@@ -53,7 +53,7 @@ public final class RoleContext {
         return null;
     }
 
-    public static String getUsername(HttpServletRequest request) {
+    public static String getEmpNo(HttpServletRequest request) {
         Object username = request.getAttribute(USERNAME_ATTRIBUTE);
         return username == null ? null : String.valueOf(username);
     }

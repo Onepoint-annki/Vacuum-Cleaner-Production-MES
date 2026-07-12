@@ -15,12 +15,15 @@ public class BusinessException extends RuntimeException {
         this.code = resultCode.getCode();
     }
 
+    public BusinessException(ResultCode resultCode, String message) {
+        super(message);
+        this.code = resultCode.getCode();
+    }
+
     public BusinessException(ResultCode resultCode, Throwable cause) {
         super(resultCode.getMessage(), cause);
         this.code = resultCode.getCode();
     }
 
-    public int getCode() {
-        return code;
-    }
+    public int getCode() { return code; }
 }

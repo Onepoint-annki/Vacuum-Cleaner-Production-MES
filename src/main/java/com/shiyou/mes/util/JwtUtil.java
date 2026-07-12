@@ -20,8 +20,9 @@ public class JwtUtil {
         Date now = new Date();
         Date expiration = new Date(now.getTime() + JwtConstants.EXPIRATION_MS);
         return Jwts.builder()
-                .setSubject(employee.getUsername())
+                .setSubject(employee.getEmpNo())
                 .claim("employeeId", employee.getId())
+                .claim("empNo", employee.getEmpNo())
                 .claim("empName", employee.getEmpName())
                 .claim("role", employee.getRole())
                 .setIssuedAt(now)
@@ -32,45 +33,28 @@ public class JwtUtil {
 
     public Claims parseToken(String token) {
         try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build()
-                    .parseClaimsJws(removeBearerPrefix(token))
-                    .getBody();
+            return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(removeBearerPrefix(token)).getBody();
         } catch (Exception e) {
-            throw new JwtException("invalid token", e);
+            throw new JwtException("登录已失效，请重新登录", e);
         }
     }
 
-    public String getUsername(String token) {
-        return parseToken(token).getSubject();
-    }
-
+    public String getEmpNo(String token) { return parseToken(token).getSubject(); }
+    public String getUsername(String token) { return getEmpNo(token); }
     public Long getEmployeeId(String token) {
         Object employeeId = parseToken(token).get("employeeId");
-        if (employeeId instanceof Number number) {
-            return number.longValue();
-        }
-        return Long.valueOf(String.valueOf(employeeId));
+        return employeeId instanceof Number n ? n.longValue() : Long.valueOf(String.valueOf(employeeId));
     }
-
     public Integer getRole(String token) {
         Object role = parseToken(token).get("role");
-        if (role instanceof Number number) {
-            return number.intValue();
-        }
-        return Integer.valueOf(String.valueOf(role));
+        return role instanceof Number n ? n.intValue() : Integer.valueOf(String.valueOf(role));
     }
-
     public String getEmpName(String token) {
         Object empName = parseToken(token).get("empName");
         return empName == null ? null : String.valueOf(empName);
     }
-
     private String removeBearerPrefix(String token) {
-        if (token != null && token.startsWith(JwtConstants.TOKEN_PREFIX)) {
-            return token.substring(JwtConstants.TOKEN_PREFIX.length());
-        }
+        if (token != null && token.startsWith(JwtConstants.TOKEN_PREFIX)) return token.substring(JwtConstants.TOKEN_PREFIX.length());
         return token;
     }
 }
