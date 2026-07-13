@@ -4,9 +4,11 @@ import com.shiyou.mes.common.ResultCode;
 import com.shiyou.mes.dto.PageQuery;
 import com.shiyou.mes.dto.ProduceFinishRequest;
 import com.shiyou.mes.dto.ProduceStartRequest;
+import com.shiyou.mes.entity.Employee;
 import com.shiyou.mes.entity.ProduceRecord;
 import com.shiyou.mes.entity.WorkOrder;
 import com.shiyou.mes.exception.BusinessException;
+import com.shiyou.mes.mapper.EmployeeMapper;
 import com.shiyou.mes.mapper.ProduceRecordMapper;
 import com.shiyou.mes.mapper.WorkOrderMapper;
 import com.shiyou.mes.service.ProduceService;
@@ -19,10 +21,12 @@ import java.util.List;
 public class ProduceServiceImpl implements ProduceService {
     private final ProduceRecordMapper produceRecordMapper;
     private final WorkOrderMapper workOrderMapper;
+    private final EmployeeMapper employeeMapper;
 
-    public ProduceServiceImpl(ProduceRecordMapper produceRecordMapper, WorkOrderMapper workOrderMapper) {
+    public ProduceServiceImpl(ProduceRecordMapper produceRecordMapper, WorkOrderMapper workOrderMapper, EmployeeMapper employeeMapper) {
         this.produceRecordMapper = produceRecordMapper;
         this.workOrderMapper = workOrderMapper;
+        this.employeeMapper = employeeMapper;
     }
 
     @Override
@@ -51,11 +55,12 @@ public class ProduceServiceImpl implements ProduceService {
         int planNum = workOrder.getPlanNum() == null ? 0 : workOrder.getPlanNum();
         int finishNum = workOrder.getFinishNum() == null ? 0 : workOrder.getFinishNum();
         if (finishNum >= planNum) throw new BusinessException(ResultCode.BUSINESS_ERROR, "工单计划数量已全部生产完成，不能继续报工");
+        Long employeeId = resolveEmployeeId(request);
         ProduceRecord record = new ProduceRecord();
         record.setProductSn(request.getProductSn().trim());
         record.setWorkOrderId(request.getWorkOrderId());
         record.setProcessId(request.getProcessId());
-        record.setEmployeeId(request.getEmployeeId());
+        record.setEmployeeId(employeeId);
         record.setEquipmentId(request.getEquipmentId());
         produceRecordMapper.insert(record);
         if (workOrder.getStatus() == null || workOrder.getStatus() == 0) workOrderMapper.updateStatus(workOrder.getId(), 1);
@@ -102,8 +107,19 @@ public class ProduceServiceImpl implements ProduceService {
         if (isBlank(request.getProductSn())) throw new BusinessException(ResultCode.PARAM_ERROR, "产品SN不能为空");
         if (request.getWorkOrderId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "请选择工单");
         if (request.getProcessId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "请选择工序");
-        if (request.getEmployeeId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "请选择员工");
+        if (request.getEmployeeId() == null && isBlank(request.getEmployeeEmpNo())) throw new BusinessException(ResultCode.PARAM_ERROR, "请输入工号");
         if (request.getEquipmentId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "请选择设备");
     }
+
+    private Long resolveEmployeeId(ProduceStartRequest request) {
+        if (!isBlank(request.getEmployeeEmpNo())) {
+            Employee employee = employeeMapper.getByEmpNo(request.getEmployeeEmpNo().trim());
+            if (employee == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工号不存在");
+            if (employee.getStatus() != null && employee.getStatus() == 0) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该账号已被禁用");
+            return employee.getId();
+        }
+        return request.getEmployeeId();
+    }
+
     private boolean isBlank(String v) { return v == null || v.trim().isEmpty(); }
 }

@@ -4,9 +4,13 @@ import com.shiyou.mes.common.ResultCode;
 import com.shiyou.mes.dto.PageQuery;
 import com.shiyou.mes.dto.QualityCheckRequest;
 import com.shiyou.mes.entity.ProduceRecord;
+import com.shiyou.mes.entity.Employee;
 import com.shiyou.mes.entity.QualityCheck;
+import com.shiyou.mes.entity.WorkOrder;
 import com.shiyou.mes.exception.BusinessException;
+import com.shiyou.mes.mapper.EmployeeMapper;
 import com.shiyou.mes.mapper.ProduceRecordMapper;
+import com.shiyou.mes.mapper.WorkOrderMapper;
 import com.shiyou.mes.mapper.QualityCheckMapper;
 import com.shiyou.mes.service.QualityCheckService;
 import org.springframework.dao.DuplicateKeyException;
@@ -22,10 +26,14 @@ import java.util.Map;
 public class QualityCheckServiceImpl implements QualityCheckService {
     private final QualityCheckMapper qualityCheckMapper;
     private final ProduceRecordMapper produceRecordMapper;
+    private final EmployeeMapper employeeMapper;
+    private final WorkOrderMapper workOrderMapper;
 
-    public QualityCheckServiceImpl(QualityCheckMapper qualityCheckMapper, ProduceRecordMapper produceRecordMapper) {
+    public QualityCheckServiceImpl(QualityCheckMapper qualityCheckMapper, ProduceRecordMapper produceRecordMapper, EmployeeMapper employeeMapper, WorkOrderMapper workOrderMapper) {
         this.qualityCheckMapper = qualityCheckMapper;
         this.produceRecordMapper = produceRecordMapper;
+        this.employeeMapper = employeeMapper;
+        this.workOrderMapper = workOrderMapper;
     }
 
     @Override
@@ -49,10 +57,16 @@ public class QualityCheckServiceImpl implements QualityCheckService {
         if (request.getWorkOrderId() != null && !request.getWorkOrderId().equals(record.getWorkOrderId())) {
             throw new BusinessException(ResultCode.PARAM_ERROR, "产品SN与所选工单不匹配");
         }
+        if (!isBlank(request.getOrderNo())) {
+            WorkOrder workOrder = workOrderMapper.getByOrderNo(request.getOrderNo().trim());
+            if (workOrder == null) throw new BusinessException(ResultCode.PARAM_ERROR, "???????");
+            if (!workOrder.getId().equals(record.getWorkOrderId())) throw new BusinessException(ResultCode.PARAM_ERROR, "???????SN???");
+        }
+        Long inspectorId = resolveInspectorId(request);
         QualityCheck qualityCheck = new QualityCheck();
         qualityCheck.setProductSn(request.getProductSn().trim());
         qualityCheck.setWorkOrderId(record.getWorkOrderId());
-        qualityCheck.setInspectorId(request.getInspectorId());
+        qualityCheck.setInspectorId(inspectorId);
         qualityCheck.setResult(request.getResult());
         qualityCheck.setDefectDesc(request.getDefectDesc());
         try { return qualityCheckMapper.insert(qualityCheck) > 0; }
@@ -93,6 +107,16 @@ public class QualityCheckServiceImpl implements QualityCheckService {
         if (request.getInspectorId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "质检员不能为空");
         if (request.getResult() == null || (request.getResult() != 0 && request.getResult() != 1)) throw new BusinessException(ResultCode.PARAM_ERROR, "质检结果只能为合格或不合格");
         if (request.getResult() == 0 && isBlank(request.getDefectDesc())) throw new BusinessException(ResultCode.PARAM_ERROR, "不合格时必须填写缺陷描述");
+    }
+
+    private Long resolveInspectorId(QualityCheckRequest request) {
+        if (!isBlank(request.getInspectorEmpNo())) {
+            Employee employee = employeeMapper.getByEmpNo(request.getInspectorEmpNo().trim());
+            if (employee == null) throw new BusinessException(ResultCode.PARAM_ERROR, "质检员工号不存在");
+            if (employee.getStatus() != null && employee.getStatus() == 0) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该账号已被禁用");
+            return employee.getId();
+        }
+        return request.getInspectorId();
     }
     private boolean isBlank(String v) { return v == null || v.trim().isEmpty(); }
 }

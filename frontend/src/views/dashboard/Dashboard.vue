@@ -10,7 +10,7 @@
     <div class="stat-grid">
       <div class="stat-card dashboard-link" v-for="item in cards" :key="item.type" @click="goDetail(item.type)">
         <div class="stat-label">{{ item.label }}</div>
-        <div class="stat-value">{{ item.value }}</div>
+        <div class="stat-value">{{ item.value }}</div><div class="stat-hint">点击查看详情</div>
       </div>
     </div>
     <div class="two-col chart-row">
@@ -50,6 +50,18 @@ function todayText(){
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 function goDetail(type){
+  if (type === 'materialLowStockTotal') {
+    router.push({ path: '/material', query: { lowStock: '1' } })
+    return
+  }
+  if (type === 'equipmentFaultTotal') {
+    router.push({ path: '/equipment', query: { status: '2' } })
+    return
+  }
+  if (type === 'runningWorkOrderTotal') {
+    router.push({ path: '/work-order', query: { status: '1' } })
+    return
+  }
   const query = { type }
   if (type === 'todayProduceTotal') {
     const today = todayText()
@@ -88,4 +100,4 @@ async function load(){ data.value = await getDashboardSummary() || {}; render() 
 onMounted(()=>{ load(); window.addEventListener('resize', resizeCharts) })
 onBeforeUnmount(()=>{ window.removeEventListener('resize', resizeCharts); barChart?.dispose(); pieChart?.dispose() })
 </script>
-<style scoped>.chart-row{margin-top:16px}.chart{height:390px}.pie-chart{height:430px}.dashboard-link{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.dashboard-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.12)}</style>
+<style scoped>.chart-row{margin-top:16px}.chart{height:390px}.pie-chart{height:430px}.dashboard-link{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.dashboard-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.12)}.stat-hint{margin-top:8px;color:#94a3b8;font-size:12px}</style>

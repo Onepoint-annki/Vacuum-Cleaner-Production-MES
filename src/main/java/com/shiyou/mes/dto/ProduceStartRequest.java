@@ -7,6 +7,7 @@ public class ProduceStartRequest {
     private Long workOrderId;
     private Long processId;
     private Long employeeId;
+    private String employeeEmpNo;
     private Long equipmentId;
     private String productSn;
 }

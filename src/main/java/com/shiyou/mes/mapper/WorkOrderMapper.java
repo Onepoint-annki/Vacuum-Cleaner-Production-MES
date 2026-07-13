@@ -11,10 +11,9 @@ public interface WorkOrderMapper {
             SELECT id, order_no, product_model, plan_num, finish_num, status, remark, start_time, finish_time, create_time, update_time
             FROM mes_work_order
             WHERE (#{keyword} IS NULL OR #{keyword} = ''
-                OR (#{queryField} = 'all' AND (order_no LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(product_model,'') LIKE CONCAT('%', #{keyword}, '%') OR CAST(status AS CHAR) = #{keyword}))
+                OR (#{queryField} = 'all' AND (order_no LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(product_model,'') LIKE CONCAT('%', #{keyword}, '%')))
                 OR (#{queryField} = 'orderNo' AND order_no LIKE CONCAT('%', #{keyword}, '%'))
                 OR (#{queryField} = 'productModel' AND IFNULL(product_model,'') LIKE CONCAT('%', #{keyword}, '%'))
-                OR (#{queryField} = 'status' AND CAST(status AS CHAR) = #{keyword})
             )
               AND (#{status} IS NULL OR status = #{status})
             ORDER BY id DESC
@@ -24,6 +23,9 @@ public interface WorkOrderMapper {
 
     @Select("SELECT id, order_no, product_model, plan_num, finish_num, status, remark, start_time, finish_time, create_time, update_time FROM mes_work_order WHERE id = #{id}")
     WorkOrder getById(@Param("id") Long id);
+
+    @Select("SELECT id, order_no, product_model, plan_num, finish_num, status, remark, start_time, finish_time, create_time, update_time FROM mes_work_order WHERE order_no = #{orderNo}")
+    WorkOrder getByOrderNo(@Param("orderNo") String orderNo);
 
     @Select("SELECT COUNT(*) FROM mes_work_order")
     long countAll();

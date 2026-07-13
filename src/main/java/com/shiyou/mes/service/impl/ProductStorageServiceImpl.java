@@ -3,11 +3,15 @@ package com.shiyou.mes.service.impl;
 import com.shiyou.mes.common.ResultCode;
 import com.shiyou.mes.dto.PageQuery;
 import com.shiyou.mes.dto.StorageInRequest;
+import com.shiyou.mes.entity.Employee;
 import com.shiyou.mes.entity.ProductStorage;
+import com.shiyou.mes.entity.WorkOrder;
 import com.shiyou.mes.entity.QualityCheck;
 import com.shiyou.mes.exception.BusinessException;
+import com.shiyou.mes.mapper.EmployeeMapper;
 import com.shiyou.mes.mapper.ProductStorageMapper;
 import com.shiyou.mes.mapper.QualityCheckMapper;
+import com.shiyou.mes.mapper.WorkOrderMapper;
 import com.shiyou.mes.service.ProductStorageService;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -19,10 +23,14 @@ import java.util.Map;
 public class ProductStorageServiceImpl implements ProductStorageService {
     private final ProductStorageMapper productStorageMapper;
     private final QualityCheckMapper qualityCheckMapper;
+    private final EmployeeMapper employeeMapper;
+    private final WorkOrderMapper workOrderMapper;
 
-    public ProductStorageServiceImpl(ProductStorageMapper productStorageMapper, QualityCheckMapper qualityCheckMapper) {
+    public ProductStorageServiceImpl(ProductStorageMapper productStorageMapper, QualityCheckMapper qualityCheckMapper, EmployeeMapper employeeMapper, WorkOrderMapper workOrderMapper) {
         this.productStorageMapper = productStorageMapper;
         this.qualityCheckMapper = qualityCheckMapper;
+        this.employeeMapper = employeeMapper;
+        this.workOrderMapper = workOrderMapper;
     }
 
     @Override
@@ -44,11 +52,13 @@ public class ProductStorageServiceImpl implements ProductStorageService {
         QualityCheck qualityCheck = qualityCheckMapper.getByProductSn(request.getProductSn());
         if (qualityCheck == null) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品尚未质检，不能入库");
         if (qualityCheck.getResult() == null || qualityCheck.getResult() != 1) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品质检不合格，不能入库");
+        Long workOrderId = resolveWorkOrderId(request, qualityCheck);
+        Long operatorId = resolveOperatorId(request);
         ProductStorage storage = new ProductStorage();
         storage.setProductSn(request.getProductSn().trim());
-        storage.setWorkOrderId(request.getWorkOrderId() == null ? qualityCheck.getWorkOrderId() : request.getWorkOrderId());
+        storage.setWorkOrderId(workOrderId);
         storage.setLocationCode(request.getLocationCode().trim());
-        storage.setOperatorId(request.getOperatorId());
+        storage.setOperatorId(operatorId);
         try { return productStorageMapper.insert(storage) > 0; }
         catch (DuplicateKeyException e) { throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库"); }
     }
@@ -75,6 +85,26 @@ public class ProductStorageServiceImpl implements ProductStorageService {
         if (isBlank(request.getProductSn())) throw new BusinessException(ResultCode.PARAM_ERROR, "产品SN不能为空");
         if (isBlank(request.getLocationCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "库位不能为空");
         if (request.getOperatorId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "入库人员不能为空");
+    }
+
+    private Long resolveWorkOrderId(StorageInRequest request, QualityCheck qualityCheck) {
+        if (!isBlank(request.getOrderNo())) {
+            WorkOrder workOrder = workOrderMapper.getByOrderNo(request.getOrderNo().trim());
+            if (workOrder == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号不存在");
+            if (!workOrder.getId().equals(qualityCheck.getWorkOrderId())) throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号与产品SN不匹配");
+            return workOrder.getId();
+        }
+        return request.getWorkOrderId() == null ? qualityCheck.getWorkOrderId() : request.getWorkOrderId();
+    }
+
+    private Long resolveOperatorId(StorageInRequest request) {
+        if (!isBlank(request.getOperatorEmpNo())) {
+            Employee employee = employeeMapper.getByEmpNo(request.getOperatorEmpNo().trim());
+            if (employee == null) throw new BusinessException(ResultCode.PARAM_ERROR, "入库人员工号不存在");
+            if (employee.getStatus() != null && employee.getStatus() == 0) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该账号已被禁用");
+            return employee.getId();
+        }
+        return request.getOperatorId();
     }
     private boolean isBlank(String v) { return v == null || v.trim().isEmpty(); }
 }
