@@ -117,4 +117,22 @@ public interface ProduceRecordMapper {
 
     @Delete("DELETE FROM mes_produce_record WHERE id = #{id}")
     int delete(@Param("id") Long id);
+    @Select("""
+            SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
+                   pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
+                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+            FROM mes_produce_record pr
+            LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
+            LEFT JOIN mes_process mp ON pr.process_id = mp.id
+            LEFT JOIN mes_employee emp ON pr.employee_id = emp.id
+            LEFT JOIN mes_equipment eq ON pr.equipment_id = eq.id
+            WHERE pr.status = 1
+              AND (#{startDate} IS NULL OR DATE(pr.end_time) >= #{startDate})
+              AND (#{endDate} IS NULL OR DATE(pr.end_time) <= #{endDate})
+            ORDER BY pr.end_time DESC, pr.id DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<ProduceRecord> listFinishedByDateRange(@Param("startDate") java.time.LocalDate startDate, @Param("endDate") java.time.LocalDate endDate,
+                                                @Param("offset") int offset, @Param("limit") int limit);
+
 }

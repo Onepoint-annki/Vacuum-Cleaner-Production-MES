@@ -45,4 +45,13 @@ public interface MaterialMapper {
 
     @Delete("DELETE FROM mes_material WHERE id = #{id}")
     int delete(@Param("id") Long id);
+    @Select("""
+            SELECT id, material_code, material_name, unit, stock_num, safe_stock_num, status, create_time, update_time
+            FROM mes_material
+            WHERE stock_num <= safe_stock_num
+            ORDER BY id DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<Material> listLowStock(@Param("offset") int offset, @Param("limit") int limit);
+
 }

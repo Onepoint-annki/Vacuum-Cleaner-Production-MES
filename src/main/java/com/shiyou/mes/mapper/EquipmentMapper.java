@@ -48,4 +48,13 @@ public interface EquipmentMapper {
 
     @Delete("DELETE FROM mes_equipment WHERE id = #{id}")
     int delete(@Param("id") Long id);
+    @Select("""
+            SELECT id, equipment_code, equipment_name, workstation, status, last_maintain_time, remark, create_time, update_time
+            FROM mes_equipment
+            WHERE status = 2
+            ORDER BY id DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<Equipment> listFault(@Param("offset") int offset, @Param("limit") int limit);
+
 }
