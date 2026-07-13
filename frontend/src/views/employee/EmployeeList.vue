@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">员工管理</h2>
-        <p class="page-desc">新增、编辑时密码需满足 6~20 位，且必须同时包含字母和数字</p>
+        <p class="page-desc">新增员工时需要设置初始密码，列表、详情和编辑回显均不展示密码</p>
       </div>
       <el-button type="primary" @click="openAdd">新增员工</el-button>
     </div>
@@ -26,9 +26,6 @@
         <el-table-column prop="empNo" label="工号" />
         <el-table-column prop="empName" label="姓名">
           <template #default="s">{{ text(s.row.empName) }}</template>
-        </el-table-column>
-        <el-table-column prop="password" label="密码">
-          <template #default="s">{{ text(s.row.password) }}</template>
         </el-table-column>
         <el-table-column prop="dept" label="部门">
           <template #default="s">{{ text(s.row.dept) }}</template>
@@ -58,7 +55,7 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="工号" prop="empNo"><el-input v-model.trim="form.empNo" /></el-form-item>
         <el-form-item label="姓名" prop="empName"><el-input v-model.trim="form.empName" /></el-form-item>
-        <el-form-item label="密码" prop="password"><el-input v-model="form.password" show-password /></el-form-item>
+        <el-form-item v-if="!isEdit" label="密码" prop="password"><el-input v-model="form.password" show-password /></el-form-item>
         <el-form-item label="角色" prop="role"><el-select v-model="form.role" style="width:100%"><el-option v-for="(name,id) in roleMap" :key="id" :label="name" :value="Number(id)" /></el-select></el-form-item>
         <el-form-item label="部门"><el-input v-model.trim="form.dept" /></el-form-item>
         <el-form-item label="手机号"><el-input v-model.trim="form.phone" /></el-form-item>
@@ -102,12 +99,14 @@ const rules = {
   role: [{ required: true, message: '角色不能为空', trigger: 'change' }]
 }
 
-async function load() { rows.value = asList(await getEmployeeList(buildQueryParams(query))) }
+function sanitizeEmployee(row) { const { password, ...rest } = row || {}; return rest }
+function sanitizeEmployees(list) { return asList(list).map(sanitizeEmployee) }
+async function load() { rows.value = sanitizeEmployees(await getEmployeeList(buildQueryParams(query))) }
 function resetQuery() { query.queryField = 'all'; query.keyword = ''; load() }
 function reset() { Object.assign(form, { id: null, empName: '', empNo: '', password: '', dept: '', role: 1, phone: '', status: 1 }) }
 function openAdd() { reset(); isEdit.value = false; dialogVisible.value = true }
-function openEdit(r) { reset(); Object.assign(form, r, { password: '' }); isEdit.value = true; dialogVisible.value = true }
-function showDetail(r) { current.value = r; detailVisible.value = true }
+function openEdit(r) { reset(); Object.assign(form, sanitizeEmployee(r), { password: '' }); isEdit.value = true; dialogVisible.value = true }
+function showDetail(r) { current.value = sanitizeEmployee(r); detailVisible.value = true }
 async function submit() {
   await formRef.value.validate()
   saving.value = true

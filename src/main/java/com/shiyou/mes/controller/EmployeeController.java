@@ -2,6 +2,7 @@ package com.shiyou.mes.controller;
 
 import com.shiyou.mes.common.ResultData;
 import com.shiyou.mes.dto.PageQuery;
+import com.shiyou.mes.dto.EmployeeView;
 import com.shiyou.mes.entity.Employee;
 import com.shiyou.mes.security.RequireRole;
 import com.shiyou.mes.security.RoleType;
@@ -9,6 +10,8 @@ import com.shiyou.mes.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.stream.Collectors;
 
 @Tag(name = "员工管理", description = "维护员工档案、工号、明文密码、角色和启用状态")
 @RestController
@@ -21,12 +24,14 @@ public class EmployeeController {
     @Operation(summary = "查询员工列表", description = "支持按查询项和关键字筛选员工")
     @GetMapping("/list")
     @RequireRole({RoleType.ADMIN})
-    public ResultData list(PageQuery query) { return ResultData.success(employeeService.list(query)); }
+    public ResultData list(PageQuery query) {
+        return ResultData.success(employeeService.list(query).stream().map(EmployeeView::from).collect(Collectors.toList()));
+    }
 
     @Operation(summary = "查询员工详情", description = "根据员工ID查看员工信息")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN})
-    public ResultData detail(@PathVariable Long id) { return ResultData.success(employeeService.getById(id)); }
+    public ResultData detail(@PathVariable Long id) { return ResultData.success(EmployeeView.from(employeeService.getById(id))); }
 
     @Operation(summary = "新增员工", description = "新增员工并设置工号、密码、部门和角色")
     @PostMapping
