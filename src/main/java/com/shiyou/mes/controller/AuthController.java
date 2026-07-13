@@ -18,7 +18,7 @@ public class AuthController {
 
     public AuthController(AuthService authService) { this.authService = authService; }
 
-    @Operation(summary = "员工登录", description = "输入工号和密码，登录成功后返回 token、员工信息和角色")
+    @Operation(summary = "员工登录", description = "输入工号和密码，登录成功后返回 token、过期时间、员工信息和角色")
     @PostMapping("/login")
     public ResultData login(@RequestBody LoginRequest request) { return ResultData.success(authService.login(request)); }
 }

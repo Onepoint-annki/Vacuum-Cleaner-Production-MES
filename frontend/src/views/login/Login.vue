@@ -10,10 +10,6 @@
         <el-form-item label="密码" prop="password">
           <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" size="large" />
         </el-form-item>
-        <div class="login-options">
-          <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-          <span class="remember-tip">仅保存工号和登录状态，不保存密码</span>
-        </div>
         <el-button type="primary" size="large" :loading="loading" class="login-btn" @click="submit">登录</el-button>
       </el-form>
     </el-card>
@@ -25,15 +21,13 @@ import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login } from '../../api/auth'
-import { setAuth, getDefaultPath, getRememberedEmpNo, saveRememberedEmpNo, clearRememberedEmpNo } from '../../store/auth'
+import { setAuth, getDefaultPath } from '../../store/auth'
 
 const router = useRouter()
 const route = useRoute()
 const formRef = ref()
 const loading = ref(false)
-const rememberedEmpNo = getRememberedEmpNo()
-const rememberMe = ref(Boolean(rememberedEmpNo))
-const form = reactive({ empNo: rememberedEmpNo, password: '' })
+const form = reactive({ empNo: '', password: '' })
 const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,20}$/
 const rules = {
   empNo: [{ required: true, message: '工号不能为空', trigger: 'blur' }],
@@ -48,12 +42,7 @@ async function submit() {
   loading.value = true
   try {
     const data = await login(form)
-    setAuth(data, rememberMe.value)
-    if (rememberMe.value) {
-      saveRememberedEmpNo(form.empNo)
-    } else {
-      clearRememberedEmpNo()
-    }
+    setAuth(data)
     ElMessage.success('登录成功')
     router.replace(route.query.redirect || getDefaultPath(data.role))
   } finally {
@@ -67,7 +56,5 @@ async function submit() {
 .login-card { width: 420px; border-radius: 16px; }
 h2 { margin: 0 0 8px; text-align: center; }
 p { margin: 0 0 24px; color: #7a8797; text-align: center; }
-.login-options { display: flex; align-items: center; justify-content: space-between; margin: -6px 0 16px 70px; }
-.remember-tip { color: #909399; font-size: 12px; }
 .login-btn { width: 100%; }
 </style>

@@ -17,6 +17,7 @@
 </template>
 <script setup>
 import { computed, reactive } from 'vue'
+import { UserFilled } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearAuth, getAuth } from '../store/auth'
 import { roleMap } from '../utils/format'
@@ -31,5 +32,5 @@ const menus = computed(() => allMenus[Number(auth.role)] || [])
 function logout() { clearAuth(); router.replace('/login') }
 </script>
 <style scoped>
-.layout { min-height: 100vh; } .aside { background: #17233d; color: #fff; } .brand { height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); } .brand-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #2f80ed; font-weight: 700; } .brand-title { font-size: 15px; font-weight: 700; } .brand-sub { margin-top: 3px; color: #aebbd0; font-size: 12px; } .menu { border-right: 0; } .header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #fff; border-bottom: 1px solid #ebeef5; } .header-left,.header-right { display: flex; align-items: center; gap: 12px; } .user-text { color: #606266; } .main { padding: 0; background: #f5f7fb; }
+.layout { min-height: 100vh; } .aside { background: linear-gradient(180deg,#15233d,#0f1b31); color: #fff; box-shadow: 4px 0 18px rgba(15,27,49,.12); } .brand { height: 68px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); } .brand-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg,#3b82f6,#06b6d4); font-weight: 800; box-shadow: 0 8px 18px rgba(37,99,235,.28); } .brand-title { font-size: 15px; font-weight: 700; } .brand-sub { margin-top: 3px; color: #aebbd0; font-size: 12px; } .menu { border-right: 0; padding: 8px; } .menu :deep(.el-menu-item) { border-radius: 10px; margin: 4px 0; } .menu :deep(.el-menu-item.is-active) { background: rgba(47,128,237,.95); } .header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #e8edf5; box-shadow: 0 2px 10px rgba(31,45,61,.03); } .header-left,.header-right { display: flex; align-items: center; gap: 12px; } .user-text { color: #475569; display: inline-flex; align-items: center; gap: 5px; } .main { padding: 0; background: #f3f6fb; }
 </style>
