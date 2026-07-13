@@ -1,34 +1,35 @@
 CREATE TABLE IF NOT EXISTS mes_employee (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  emp_name VARCHAR(50) NOT NULL,
-  emp_no VARCHAR(50) NOT NULL,
-  username VARCHAR(50) NOT NULL,
-  password VARCHAR(100) NOT NULL,
-  dept VARCHAR(50),
-  role TINYINT NOT NULL COMMENT '1 operator, 2 quality, 3 admin, 4 warehouse',
-  phone VARCHAR(30),
-  status TINYINT NOT NULL DEFAULT 1,
+  emp_name VARCHAR(50) NOT NULL COMMENT '姓名',
+  emp_no VARCHAR(50) NOT NULL COMMENT '工号',
+  password VARCHAR(100) NOT NULL COMMENT '明文密码',
+  dept VARCHAR(50) COMMENT '部门',
+  role TINYINT NOT NULL COMMENT '1操作工,2质检员,3管理员,4仓管员',
+  phone VARCHAR(30) COMMENT '手机号',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0禁用,1启用',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uk_employee_no (emp_no),
-  UNIQUE KEY uk_employee_username (username)
+  UNIQUE KEY uk_employee_no (emp_no)
 );
 
-INSERT IGNORE INTO mes_employee(emp_name, emp_no, username, password, dept, role, phone, status)
+-- 员工登录统一使用工号；如历史库残留旧登录标识字段，请执行 plain-password-migration.sql 做兼容迁移。
+
+
+INSERT IGNORE INTO mes_employee(emp_name, emp_no, password, dept, role, phone, status)
 VALUES
-  ('系统管理员', 'EMP-ADMIN', 'admin', '177eb25f56ba3acc72c717838008b3cfc332fbce5a9c414dbc6287fa5e12a708', '管理部', 3, '13800000001', 1),
-  ('流水线操作工', 'EMP-OPERATOR', 'operator', '248f0766d941f9fbb456666d32443c1ddc4c88e3fce25be2f7cf2444c655b122', '组装车间', 1, '13800000002', 1),
-  ('质检人员', 'EMP-QUALITY', 'quality', '8c7beb59f1bdaaecf58c8c0d153421326c05d7245c2ec94321f046b5c756b784', '质检部', 2, '13800000003', 1),
-  ('仓管人员', 'EMP-WAREHOUSE', 'warehouse', '77304b04c48279a64709aed77f76ba3b7f1f66207d9611cdd0d6b0a6369266e1', '仓储部', 4, '13800000004', 1);
+  ('系统管理员', 'EMP-ADMIN', 'Mes12345', '管理部', 3, '13800000001', 1),
+  ('流水线操作工', 'EMP-OPERATOR', 'Mes12345', '组装车间', 1, '13800000002', 1),
+  ('质检人员', 'EMP-QUALITY', 'Mes12345', '质检部', 2, '13800000003', 1),
+  ('仓管人员', 'EMP-WAREHOUSE', 'Mes12345', '仓储部', 4, '13800000004', 1);
 
 CREATE TABLE IF NOT EXISTS mes_equipment (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  equipment_code VARCHAR(50) NOT NULL,
-  equipment_name VARCHAR(100) NOT NULL,
-  workstation VARCHAR(100),
-  status TINYINT NOT NULL DEFAULT 0 COMMENT '0 normal, 1 maintenance, 2 fault, 3 disabled',
-  last_maintain_time DATETIME,
-  remark VARCHAR(255),
+  equipment_code VARCHAR(50) NOT NULL COMMENT '设备编码',
+  equipment_name VARCHAR(100) NOT NULL COMMENT '设备名称',
+  workstation VARCHAR(100) COMMENT '工位',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0正常,1维保,2故障,3停用',
+  last_maintain_time DATETIME COMMENT '上次维保时间',
+  remark VARCHAR(255) COMMENT '备注',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_equipment_code (equipment_code)
@@ -36,12 +37,12 @@ CREATE TABLE IF NOT EXISTS mes_equipment (
 
 CREATE TABLE IF NOT EXISTS mes_material (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  material_code VARCHAR(50) NOT NULL,
-  material_name VARCHAR(100) NOT NULL,
-  unit VARCHAR(20),
-  stock_num INT NOT NULL DEFAULT 0,
-  safe_stock_num INT NOT NULL DEFAULT 0,
-  status TINYINT NOT NULL DEFAULT 1,
+  material_code VARCHAR(50) NOT NULL COMMENT '物料编码',
+  material_name VARCHAR(100) NOT NULL COMMENT '物料名称',
+  unit VARCHAR(20) COMMENT '单位',
+  stock_num INT NOT NULL DEFAULT 0 COMMENT '库存数量',
+  safe_stock_num INT NOT NULL DEFAULT 0 COMMENT '安全库存',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0停用,1启用',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_material_code (material_code)
@@ -49,12 +50,12 @@ CREATE TABLE IF NOT EXISTS mes_material (
 
 CREATE TABLE IF NOT EXISTS mes_process (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  process_code VARCHAR(50) NOT NULL,
-  process_name VARCHAR(100) NOT NULL,
-  workstation VARCHAR(100),
-  sort_no INT NOT NULL DEFAULT 0,
-  standard_seconds INT NOT NULL DEFAULT 0,
-  status TINYINT NOT NULL DEFAULT 1,
+  process_code VARCHAR(50) NOT NULL COMMENT '工序编码',
+  process_name VARCHAR(100) NOT NULL COMMENT '工序名称',
+  workstation VARCHAR(100) COMMENT '工位',
+  sort_no INT NOT NULL DEFAULT 0 COMMENT '排序号',
+  standard_seconds INT NOT NULL DEFAULT 0 COMMENT '标准工时秒',
+  status TINYINT NOT NULL DEFAULT 1 COMMENT '0停用,1启用',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_process_code (process_code)
@@ -62,14 +63,14 @@ CREATE TABLE IF NOT EXISTS mes_process (
 
 CREATE TABLE IF NOT EXISTS mes_work_order (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  order_no VARCHAR(50) NOT NULL,
-  product_model VARCHAR(100) NOT NULL,
-  plan_num INT NOT NULL,
-  finish_num INT NOT NULL DEFAULT 0,
-  status TINYINT NOT NULL DEFAULT 0 COMMENT '0 not started, 1 running, 2 finished, 3 cancelled',
-  remark VARCHAR(255),
-  start_time DATETIME,
-  finish_time DATETIME,
+  order_no VARCHAR(50) NOT NULL COMMENT '工单编号',
+  product_model VARCHAR(100) NOT NULL COMMENT '产品型号',
+  plan_num INT NOT NULL COMMENT '计划数量',
+  finish_num INT NOT NULL DEFAULT 0 COMMENT '完成数量',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0未开工,1生产中,2已完工,3已取消',
+  remark VARCHAR(255) COMMENT '备注',
+  start_time DATETIME COMMENT '开工时间',
+  finish_time DATETIME COMMENT '完工时间',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_work_order_no (order_no)
@@ -77,12 +78,12 @@ CREATE TABLE IF NOT EXISTS mes_work_order (
 
 CREATE TABLE IF NOT EXISTS mes_produce_record (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  product_sn VARCHAR(80) NOT NULL,
-  work_order_id BIGINT NOT NULL,
-  process_id BIGINT NOT NULL,
-  employee_id BIGINT NOT NULL,
-  equipment_id BIGINT,
-  status TINYINT NOT NULL DEFAULT 0 COMMENT '0 processing, 1 finished',
+  product_sn VARCHAR(80) NOT NULL COMMENT '产品SN',
+  work_order_id BIGINT NOT NULL COMMENT '工单ID',
+  process_id BIGINT NOT NULL COMMENT '工序ID',
+  employee_id BIGINT NOT NULL COMMENT '员工ID',
+  equipment_id BIGINT COMMENT '设备ID',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0生产中,1已完成',
   start_time DATETIME,
   end_time DATETIME,
   remark VARCHAR(255),
@@ -94,11 +95,11 @@ CREATE TABLE IF NOT EXISTS mes_produce_record (
 
 CREATE TABLE IF NOT EXISTS mes_quality_check (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  product_sn VARCHAR(80) NOT NULL,
-  work_order_id BIGINT NOT NULL,
-  inspector_id BIGINT NOT NULL,
-  result TINYINT NOT NULL COMMENT '1 pass, 0 fail',
-  defect_desc VARCHAR(255),
+  product_sn VARCHAR(80) NOT NULL COMMENT '产品SN',
+  work_order_id BIGINT NOT NULL COMMENT '工单ID',
+  inspector_id BIGINT NOT NULL COMMENT '质检员ID',
+  result TINYINT NOT NULL COMMENT '1合格,0不合格',
+  defect_desc VARCHAR(255) COMMENT '缺陷描述',
   check_time DATETIME,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -108,10 +109,10 @@ CREATE TABLE IF NOT EXISTS mes_quality_check (
 
 CREATE TABLE IF NOT EXISTS mes_product_storage (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  product_sn VARCHAR(80) NOT NULL,
-  work_order_id BIGINT NOT NULL,
-  location_code VARCHAR(50) NOT NULL,
-  operator_id BIGINT NOT NULL,
+  product_sn VARCHAR(80) NOT NULL COMMENT '产品SN',
+  work_order_id BIGINT NOT NULL COMMENT '工单ID',
+  location_code VARCHAR(50) NOT NULL COMMENT '库位编码',
+  operator_id BIGINT NOT NULL COMMENT '入库人员ID',
   storage_time DATETIME,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -119,3 +120,6 @@ CREATE TABLE IF NOT EXISTS mes_product_storage (
   KEY idx_storage_location (location_code),
   KEY idx_storage_work_order (work_order_id)
 );
+
+-- 已有加密密码兼容：当前需求改为明文密码，默认账号统一设置为 Mes12345。
+UPDATE mes_employee SET password = 'Mes12345' WHERE password REGEXP '^[0-9a-fA-F]{64}$';

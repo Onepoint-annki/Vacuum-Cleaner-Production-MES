@@ -1,5 +1,6 @@
 package com.shiyou.mes.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ public class Employee {
     private Long id;
     private String empName;
     private String empNo;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String dept;
     private Integer role;

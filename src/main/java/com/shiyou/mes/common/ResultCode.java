@@ -2,7 +2,7 @@ package com.shiyou.mes.common;
 
 public enum ResultCode {
     SUCCESS(200, "操作成功"),
-    FAILED(500, "操作失败，请查看后台错误信息"),
+    FAILED(500, "操作失败"),
     PARAM_ERROR(400, "参数错误"),
     UNAUTHORIZED(401, "请先登录"),
     FORBIDDEN(403, "当前账号无权限访问该功能"),
@@ -14,7 +14,11 @@ public enum ResultCode {
     private final int code;
     private final String message;
 
-    ResultCode(int code, String message) { this.code = code; this.message = message; }
+    ResultCode(int code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
     public int getCode() { return code; }
     public String getMessage() { return message; }
 }

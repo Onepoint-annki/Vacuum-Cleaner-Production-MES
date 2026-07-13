@@ -5,12 +5,14 @@ import com.shiyou.mes.exception.JwtException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.stream.Collectors;
 
@@ -21,28 +23,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResultData handleBusinessException(BusinessException e) {
         log.info("business exception: {}", e.getMessage());
-        return ResultData.fail(ResultCode.BUSINESS_ERROR, e.getMessage());
+        return ResultData.fail(e.getCode(), e.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResultData handleDuplicateKeyException(DuplicateKeyException e) {
+        String detail = e.getMostSpecificCause() == null ? e.getMessage() : e.getMostSpecificCause().getMessage();
+        String msg = duplicateMessage(detail);
+        log.warn("duplicate key: {}", detail);
+        return ResultData.fail(ResultCode.BUSINESS_ERROR.getCode(), msg);
     }
 
     @ExceptionHandler(JwtException.class)
     public ResultData handleJwtException(JwtException e) {
         log.warn("jwt exception: {}", e.getMessage());
-        return ResultData.fail(ResultCode.TOKEN_ERROR, e.getMessage());
-    }
-
-    @ExceptionHandler(DuplicateKeyException.class)
-    public ResultData handleDuplicateKey(DuplicateKeyException e) {
-        String msg = e.getMessage();
-        if (msg != null) {
-            if (msg.contains("uk_employee_no")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工号已重复");
-            if (msg.contains("uk_equipment_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "设备编码已重复");
-            if (msg.contains("uk_material_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "物料编码已重复");
-            if (msg.contains("uk_process_code")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工序编码已重复");
-            if (msg.contains("uk_work_order_no")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "工单编号已重复");
-            if (msg.contains("uk_quality_sn")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "该产品已登记质检结果");
-            if (msg.contains("uk_storage_sn")) return ResultData.fail(ResultCode.BUSINESS_ERROR, "该产品已入库");
-        }
-        return ResultData.fail(ResultCode.BUSINESS_ERROR, "编码或唯一字段已重复");
+        return ResultData.fail(ResultCode.TOKEN_ERROR.getCode(), ResultCode.TOKEN_ERROR.getMessage());
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
@@ -54,17 +49,40 @@ public class GlobalExceptionHandler {
             BindException ex = (BindException) e;
             errorMsg = ex.getFieldErrors().stream().map(FieldError::getDefaultMessage).collect(Collectors.joining("；"));
         }
-        return ResultData.fail(ResultCode.PARAM_ERROR, errorMsg.isBlank() ? "参数错误" : errorMsg);
+        if (errorMsg == null || errorMsg.isBlank()) {
+            errorMsg = "参数校验失败，请检查输入内容";
+        }
+        log.warn("validation exception: {}", errorMsg);
+        return ResultData.fail(ResultCode.PARAM_ERROR.getCode(), errorMsg);
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResultData handleJsonException(HttpMessageNotReadableException e) {
-        return ResultData.fail(ResultCode.PARAM_ERROR, "请求数据格式错误，请检查日期、数字等字段");
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResultData handle404Exception(NoHandlerFoundException e) {
+        log.warn("404 not found: {}", e.getRequestURL());
+        return ResultData.fail(ResultCode.NOT_FOUND);
     }
 
     @ExceptionHandler(Exception.class)
     public ResultData handleSystemException(Exception e) {
         log.error("system exception", e);
-        return ResultData.fail(ResultCode.FAILED, e.getMessage() == null ? ResultCode.FAILED.getMessage() : e.getMessage());
+        return ResultData.fail(ResultCode.FAILED.getCode(), "操作失败：" + safeMessage(e));
+    }
+
+    private String duplicateMessage(String detail) {
+        String text = detail == null ? "" : detail.toLowerCase();
+        if (text.contains("emp_no") || text.contains("employee_no")) return "工号已重复";
+        if (text.contains("equipment_code")) return "设备编码已重复";
+        if (text.contains("material_code")) return "物料编码已重复";
+        if (text.contains("process_code")) return "工序编码已重复";
+        if (text.contains("order_no")) return "工单编号已重复";
+        if (text.contains("quality") || text.contains("product_sn")) return "该产品已存在重复记录";
+        return "编码或唯一字段已重复，请检查后重新提交";
+    }
+
+    private String safeMessage(Exception e) {
+        String msg = e.getMessage();
+        if (msg == null || msg.isBlank()) return "请查看后台日志";
+        return msg.length() > 120 ? msg.substring(0, 120) : msg;
     }
 }

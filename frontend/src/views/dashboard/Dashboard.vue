@@ -1,13 +1,27 @@
-<template><div class="page"><div class="page-header"><div><h2 class="page-title">????</h2><p class="page-desc">??????????????????????</p></div><el-button @click="load">??</el-button></div>
-  <div class="stat-grid"><div class="stat-card" v-for="c in cards" :key="c.label"><div class="stat-label">{{ c.label }}</div><div class="stat-value">{{ text(c.value) }}</div></div></div>
-  <el-card class="page-card chart-card"><template #header>????</template><div ref="chartRef" class="chart"></div></el-card>
-</div></template>
+<template>
+  <div class="page">
+    <div class="page-header"><div><h2 class="page-title">数据看板</h2><p class="page-desc">自动汇总工单、产量、待检、设备和库存预警，并生成可视化图表</p></div><el-button type="primary" @click="load">刷新</el-button></div>
+    <div class="stat-grid">
+      <div class="stat-card" v-for="item in cards" :key="item.label"><div class="stat-label">{{ item.label }}</div><div class="stat-value">{{ item.value }}</div></div>
+    </div>
+    <div class="two-col chart-row">
+      <el-card header="自动生成图表：核心指标柱状图"><div ref="barRef" class="chart"></div></el-card>
+      <el-card header="自动生成图表：任务占比饼图"><div ref="pieRef" class="chart"></div></el-card>
+    </div>
+  </div>
+</template>
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref, nextTick } from 'vue'; import * as echarts from 'echarts'; import { getDashboardSummary } from '../../api/dashboard'; import { text } from '../../utils/format'
-const summary=ref({}), chartRef=ref(); let chart
-const labelMap={workOrderCount:'????',orderCount:'????',todayOutput:'????',pendingQuality:'?????',faultEquipment:'?????',lowStock:'?????',producingOrderCount:'?????',finishedOrderCount:'?????',employeeCount:'????',equipmentCount:'????',materialCount:'????'}
-const cards=computed(()=>Object.entries(summary.value||{}).filter(([,v])=>typeof v!=='object').map(([k,v])=>({label:labelMap[k]||k,value:v})))
-async function load(){ summary.value=await getDashboardSummary() || {}; await nextTick(); render() }
-function render(){ if(!chartRef.value) return; chart ||= echarts.init(chartRef.value); const data=cards.value.map(i=>({name:i.label,value:Number(i.value)||0})); chart.setOption({tooltip:{trigger:'axis'},xAxis:{type:'category',data:data.map(i=>i.name),axisLabel:{interval:0,rotate:20}},yAxis:{type:'value',name:'??'},series:[{type:'bar',name:'??',data:data.map(i=>i.value),itemStyle:{color:'#409eff'}}],grid:{left:40,right:20,bottom:80,top:30}}) }
-onMounted(load); onBeforeUnmount(()=>chart?.dispose())
-</script><style scoped>.chart-card{margin-top:16px}.chart{height:360px}</style>
+import { computed, nextTick, onMounted, ref } from 'vue'
+import * as echarts from 'echarts'
+import { getDashboardSummary } from '../../api/dashboard'
+const data = ref({}); const barRef = ref(); const pieRef = ref(); let barChart, pieChart
+const cards = computed(() => [
+  { label: '工单总数', value: data.value.workOrderTotal ?? 0 }, { label: '生产中工单', value: data.value.runningWorkOrderTotal ?? 0 },
+  { label: '今日完成产量', value: data.value.todayProduceTotal ?? 0 }, { label: '待检任务', value: data.value.pendingQualityTotal ?? 0 },
+  { label: '故障设备', value: data.value.equipmentFaultTotal ?? 0 }, { label: '低库存物料', value: data.value.materialLowStockTotal ?? 0 }
+])
+function render() { nextTick(() => { const names = cards.value.map(i=>i.label); const values = cards.value.map(i=>Number(i.value)||0); barChart = barChart || echarts.init(barRef.value); pieChart = pieChart || echarts.init(pieRef.value); barChart.setOption({ tooltip:{}, xAxis:{ type:'category', data:names, axisLabel:{ rotate:25 } }, yAxis:{ type:'value' }, series:[{ name:'数量', type:'bar', data:values, itemStyle:{ color:'#409eff' } }] }); pieChart.setOption({ tooltip:{ trigger:'item' }, legend:{ bottom:0 }, series:[{ name:'指标占比', type:'pie', radius:['35%','65%'], data:cards.value.filter(i=>Number(i.value)>0).map(i=>({name:i.label,value:i.value})) }] }) }) }
+async function load(){ data.value = await getDashboardSummary() || {}; render() }
+onMounted(load)
+</script>
+<style scoped>.chart-row{margin-top:16px}.chart{height:360px}</style>

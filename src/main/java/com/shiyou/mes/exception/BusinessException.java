@@ -16,7 +16,7 @@ public class BusinessException extends RuntimeException {
     }
 
     public BusinessException(ResultCode resultCode, String message) {
-        super(message);
+        super(message == null || message.isBlank() ? resultCode.getMessage() : message);
         this.code = resultCode.getCode();
     }
 

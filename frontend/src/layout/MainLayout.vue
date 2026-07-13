@@ -1,36 +1,35 @@
 <template>
   <el-container class="layout">
     <el-aside width="226px" class="aside">
-      <div class="brand"><div class="brand-icon">MES</div><div><div class="brand-title">?????</div><div class="brand-sub">MES ??</div></div></div>
+      <div class="brand"><div class="brand-icon">MES</div><div><div class="brand-title">吸尘器生产</div><div class="brand-sub">MES 系统</div></div></div>
       <el-menu :default-active="route.path" router class="menu" background-color="#17233d" text-color="#cfd8e3" active-text-color="#ffffff">
         <el-menu-item v-for="item in menus" :key="item.path" :index="item.path"><el-icon><component :is="item.icon" /></el-icon><span>{{ item.title }}</span></el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>
-      <el-header class="header"><div class="header-left"><strong>????? MES ??</strong><el-tag type="info" effect="plain">{{ route.meta.title || '????' }}</el-tag></div><div class="header-right"><span class="user-text">{{ auth.empName || auth.empNo || '?' }}</span><el-tag type="primary">{{ roleMap[auth.role] || '?' }}</el-tag><el-button size="small" type="danger" plain @click="logout">????</el-button></div></el-header>
+      <el-header class="header">
+        <div class="header-left"><strong>吸尘器生产 MES 系统</strong><el-tag type="info" effect="plain">{{ route.meta.title || '后台管理' }}</el-tag></div>
+        <div class="header-right"><span class="user-text">{{ auth.empName || auth.empNo || '空' }}</span><el-tag type="primary">{{ auth.roleName || roleMap[auth.role] || '空' }}</el-tag><el-button size="small" type="danger" plain @click="logout">退出登录</el-button></div>
+      </el-header>
       <el-main class="main"><router-view /></el-main>
     </el-container>
   </el-container>
 </template>
 <script setup>
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { DataBoard, User, Monitor, Box, Operation, Tickets, EditPen, List, Checked, Van, House } from '@element-plus/icons-vue'
-import { clearAuth, getAuth, getRole } from '../store/auth'
+import { clearAuth, getAuth } from '../store/auth'
 import { roleMap } from '../utils/format'
-const route=useRoute(), router=useRouter(), auth=computed(()=>getAuth())
-const allMenus=[
-  { path:'/dashboard', title:'????', roles:[3], icon:DataBoard }, { path:'/employee', title:'????', roles:[3], icon:User },
-  { path:'/equipment', title:'????', roles:[1,3], icon:Monitor }, { path:'/material', title:'????', roles:[3], icon:Box },
-  { path:'/process', title:'????', roles:[1,3], icon:Operation }, { path:'/work-order', title:'????', roles:[2,3,4], icon:Tickets },
-  { path:'/my-work-orders', title:'????', roles:[1], icon:Tickets }, { path:'/produce-work', title:'????', roles:[1], icon:EditPen },
-  { path:'/produce-record', title:'????', roles:[1,3], icon:List }, { path:'/pending-quality', title:'????', roles:[2], icon:Checked },
-  { path:'/quality-list', title:'????', roles:[2,3], icon:Checked }, { path:'/quality-statistics', title:'????', roles:[2,3], icon:DataBoard },
-  { path:'/storage-in', title:'????', roles:[4], icon:Van }, { path:'/storage-list', title:'????/????', roles:[3,4], icon:House }, { path:'/storage-summary', title:'????', roles:[3,4], icon:DataBoard }
-]
-const menus=computed(()=>allMenus.filter(m=>m.roles.includes(getRole())))
-function logout(){ clearAuth(); router.replace('/login') }
+const route = useRoute(); const router = useRouter(); const auth = reactive(getAuth())
+const allMenus = {
+  1: [{ title: '我的工单', path: '/my-work-orders', icon: 'Tickets' }, { title: '工序报工', path: '/produce-work', icon: 'EditPen' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '设备状态', path: '/equipment', icon: 'Monitor' }],
+  2: [{ title: '待检任务', path: '/pending-quality', icon: 'Clock' }, { title: '质检登记', path: '/quality-list', icon: 'CircleCheck' }, { title: '质检统计', path: '/quality-statistics', icon: 'DataAnalysis' }],
+  3: [{ title: '数据看板', path: '/dashboard', icon: 'DataBoard' }, { title: '员工管理', path: '/employee', icon: 'User' }, { title: '设备管理', path: '/equipment', icon: 'Monitor' }, { title: '物料管理', path: '/material', icon: 'Box' }, { title: '工序管理', path: '/process', icon: 'Operation' }, { title: '工单管理', path: '/work-order', icon: 'Tickets' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '质检记录', path: '/quality-list', icon: 'CircleCheck' }, { title: '入库记录', path: '/storage-list', icon: 'House' }],
+  4: [{ title: '成品入库', path: '/storage-in', icon: 'House' }, { title: '入库记录', path: '/storage-list', icon: 'List' }, { title: '库存汇总', path: '/storage-summary', icon: 'DataLine' }]
+}
+const menus = computed(() => allMenus[Number(auth.role)] || [])
+function logout() { clearAuth(); router.replace('/login') }
 </script>
 <style scoped>
-.layout{min-height:100vh}.aside{background:#17233d;color:#fff}.brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.08)}.brand-icon{width:38px;height:38px;border-radius:8px;background:#409eff;display:flex;align-items:center;justify-content:center;font-weight:700}.brand-title{font-weight:700}.brand-sub{font-size:12px;color:#aab6c7}.menu{border-right:none}.header{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #ebeef5}.header-left,.header-right{display:flex;align-items:center;gap:12px}.user-text{color:#606266}.main{padding:0;background:#f5f7fb}
+.layout { min-height: 100vh; } .aside { background: #17233d; color: #fff; } .brand { height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); } .brand-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: #2f80ed; font-weight: 700; } .brand-title { font-size: 15px; font-weight: 700; } .brand-sub { margin-top: 3px; color: #aebbd0; font-size: 12px; } .menu { border-right: 0; } .header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #fff; border-bottom: 1px solid #ebeef5; } .header-left,.header-right { display: flex; align-items: center; gap: 12px; } .user-text { color: #606266; } .main { padding: 0; background: #f5f7fb; }
 </style>

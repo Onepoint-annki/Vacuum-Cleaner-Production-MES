@@ -14,12 +14,19 @@ public interface ProductStorageMapper {
             FROM mes_product_storage ps
             LEFT JOIN mes_work_order wo ON ps.work_order_id = wo.id
             LEFT JOIN mes_employee emp ON ps.operator_id = emp.id
-            WHERE (#{keyword} IS NULL OR #{keyword} = '' OR ps.product_sn LIKE CONCAT('%', #{keyword}, '%') OR wo.order_no LIKE CONCAT('%', #{keyword}, '%'))
+            WHERE (#{keyword} IS NULL OR #{keyword} = ''
+                OR (#{queryField} = 'all' AND (ps.product_sn LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(wo.product_model,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(ps.location_code,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%')))
+                OR (#{queryField} = 'productSn' AND ps.product_sn LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'orderNo' AND IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'productModel' AND IFNULL(wo.product_model,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'locationCode' AND IFNULL(ps.location_code,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'operatorName' AND IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%'))
+            )
               AND (#{locationCode} IS NULL OR #{locationCode} = '' OR ps.location_code = #{locationCode})
             ORDER BY ps.id DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
-    List<ProductStorage> list(@Param("keyword") String keyword, @Param("locationCode") String locationCode,
+    List<ProductStorage> list(@Param("keyword") String keyword, @Param("queryField") String queryField, @Param("locationCode") String locationCode,
                               @Param("offset") int offset, @Param("limit") int limit);
 
     @Select("""

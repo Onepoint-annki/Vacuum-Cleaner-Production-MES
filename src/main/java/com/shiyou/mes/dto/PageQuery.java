@@ -5,18 +5,25 @@ import lombok.Data;
 @Data
 public class PageQuery {
     private Integer pageNum = 1;
-    private Integer pageSize = 50;
+    private Integer pageSize = 20;
     private String keyword;
-    private String queryField;
+    private String queryField = "all";
 
     public int offset() {
         int safePageNum = pageNum == null || pageNum < 1 ? 1 : pageNum;
-        int safePageSize = limit();
-        return (safePageNum - 1) * safePageSize;
+        return (safePageNum - 1) * limit();
     }
 
     public int limit() {
-        if (pageSize == null || pageSize < 1) return 50;
-        return Math.min(pageSize, 500);
+        int safePageSize = pageSize == null || pageSize < 1 ? 20 : pageSize;
+        return Math.min(safePageSize, 200);
+    }
+
+    public String safeKeyword() {
+        return keyword == null ? "" : keyword.trim();
+    }
+
+    public String safeQueryField() {
+        return queryField == null || queryField.isBlank() ? "all" : queryField.trim();
     }
 }

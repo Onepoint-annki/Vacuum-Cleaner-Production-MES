@@ -14,13 +14,19 @@ public interface QualityCheckMapper {
             FROM mes_quality_check qc
             LEFT JOIN mes_work_order wo ON qc.work_order_id = wo.id
             LEFT JOIN mes_employee emp ON qc.inspector_id = emp.id
-            WHERE (#{keyword} IS NULL OR #{keyword} = '' OR qc.product_sn LIKE CONCAT('%', #{keyword}, '%') OR wo.order_no LIKE CONCAT('%', #{keyword}, '%'))
+            WHERE (#{keyword} IS NULL OR #{keyword} = ''
+                OR (#{queryField} = 'all' AND (qc.product_sn LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%') OR CAST(qc.result AS CHAR) = #{keyword}))
+                OR (#{queryField} = 'productSn' AND qc.product_sn LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'orderNo' AND IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'inspectorName' AND IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'result' AND CAST(qc.result AS CHAR) = #{keyword})
+            )
               AND (#{workOrderId} IS NULL OR qc.work_order_id = #{workOrderId})
               AND (#{result} IS NULL OR qc.result = #{result})
             ORDER BY qc.id DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
-    List<QualityCheck> list(@Param("keyword") String keyword, @Param("workOrderId") Long workOrderId,
+    List<QualityCheck> list(@Param("keyword") String keyword, @Param("queryField") String queryField, @Param("workOrderId") Long workOrderId,
                             @Param("result") Integer result, @Param("offset") int offset, @Param("limit") int limit);
 
     @Select("""

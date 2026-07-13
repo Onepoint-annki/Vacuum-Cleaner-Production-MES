@@ -8,22 +8,25 @@ import java.util.List;
 @Mapper
 public interface EmployeeMapper {
     @Select("""
-            SELECT id, emp_name, emp_no, password, dept, role, phone, status, create_time, update_time
+            SELECT id, emp_name, emp_no, dept, role, phone, status, create_time, update_time
             FROM mes_employee
             WHERE (#{keyword} IS NULL OR #{keyword} = ''
-                OR (#{queryField} = 'empName' AND emp_name LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'all' AND (emp_no LIKE CONCAT('%', #{keyword}, '%') OR emp_name LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(dept,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(phone,'') LIKE CONCAT('%', #{keyword}, '%')))
                 OR (#{queryField} = 'empNo' AND emp_no LIKE CONCAT('%', #{keyword}, '%'))
-                OR (#{queryField} = 'dept' AND dept LIKE CONCAT('%', #{keyword}, '%'))
-                OR (#{queryField} = 'phone' AND phone LIKE CONCAT('%', #{keyword}, '%'))
-                OR ((#{queryField} IS NULL OR #{queryField} = '' OR #{queryField} = 'all')
-                   AND (emp_name LIKE CONCAT('%', #{keyword}, '%') OR emp_no LIKE CONCAT('%', #{keyword}, '%') OR dept LIKE CONCAT('%', #{keyword}, '%') OR phone LIKE CONCAT('%', #{keyword}, '%'))))
+                OR (#{queryField} = 'empName' AND emp_name LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'dept' AND IFNULL(dept,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'phone' AND IFNULL(phone,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'status' AND CAST(status AS CHAR) = #{keyword})
+                OR (#{queryField} = 'role' AND CAST(role AS CHAR) = #{keyword})
+            )
             ORDER BY id DESC
             LIMIT #{limit} OFFSET #{offset}
             """)
-    List<Employee> list(@Param("keyword") String keyword, @Param("queryField") String queryField, @Param("offset") int offset, @Param("limit") int limit);
+    List<Employee> list(@Param("keyword") String keyword, @Param("queryField") String queryField,
+                        @Param("offset") int offset, @Param("limit") int limit);
 
     @Select("""
-            SELECT id, emp_name, emp_no, password, dept, role, phone, status, create_time, update_time
+            SELECT id, emp_name, emp_no, dept, role, phone, status, create_time, update_time
             FROM mes_employee
             ORDER BY id DESC
             """)

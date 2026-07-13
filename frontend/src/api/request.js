@@ -13,11 +13,11 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-function pickMessage(body, fallback = '????') {
-  if (!body) return fallback
-  if (typeof body.data === 'string' && body.data) return body.data
-  if (typeof body.msg === 'string' && body.msg) return body.msg
-  if (typeof body.message === 'string' && body.message) return body.message
+function extractMessage(payload, fallback) {
+  if (!payload) return fallback
+  if (typeof payload.data === 'string') return payload.data
+  if (typeof payload.msg === 'string' && payload.msg) return payload.msg
+  if (typeof payload.message === 'string' && payload.message) return payload.message
   return fallback
 }
 
@@ -26,9 +26,9 @@ http.interceptors.response.use(
     const body = response.data
     if (body && Object.prototype.hasOwnProperty.call(body, 'code')) {
       if (body.code === 200) return body.data
-      const msg = pickMessage(body)
+      const msg = extractMessage(body, '操作失败，请检查输入内容')
       ElMessage.error(msg)
-      return Promise.reject(new Error(msg))
+      return Promise.reject({ ...body, message: msg })
     }
     return body
   },
@@ -36,11 +36,11 @@ http.interceptors.response.use(
     const status = error?.response?.status
     const body = error?.response?.data
     if (status === 401) {
-      clearAuth(); ElMessage.error(pickMessage(body, '???????????')); router.replace('/login')
+      clearAuth(); ElMessage.error(extractMessage(body, '登录已失效，请重新登录')); router.replace('/login')
     } else if (status === 403) {
-      ElMessage.error(pickMessage(body, '????????????'))
+      ElMessage.error(extractMessage(body, '当前账号无权限访问该功能'))
     } else {
-      ElMessage.error(pickMessage(body, '????????????'))
+      ElMessage.error(extractMessage(body, '后端服务未启动或网络错误'))
     }
     return Promise.reject(error)
   }
