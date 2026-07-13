@@ -1,3 +1,7 @@
+CREATE DATABASE IF NOT EXISTS vacuum_mes DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE vacuum_mes;
+SET NAMES utf8mb4;
+
 CREATE TABLE IF NOT EXISTS mes_employee (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   emp_name VARCHAR(50) NOT NULL COMMENT '姓名',
@@ -10,7 +14,7 @@ CREATE TABLE IF NOT EXISTS mes_employee (
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_employee_no (emp_no)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 员工登录统一使用工号；如历史库残留旧登录标识字段，请执行 plain-password-migration.sql 做兼容迁移。
 
@@ -33,7 +37,7 @@ CREATE TABLE IF NOT EXISTS mes_equipment (
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_equipment_code (equipment_code)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_material (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -46,7 +50,7 @@ CREATE TABLE IF NOT EXISTS mes_material (
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_material_code (material_code)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_process (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -59,7 +63,7 @@ CREATE TABLE IF NOT EXISTS mes_process (
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_process_code (process_code)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_work_order (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -74,7 +78,7 @@ CREATE TABLE IF NOT EXISTS mes_work_order (
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_work_order_no (order_no)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_produce_record (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -91,7 +95,7 @@ CREATE TABLE IF NOT EXISTS mes_produce_record (
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_produce_work_order (work_order_id),
   KEY idx_produce_sn (product_sn)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_quality_check (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -105,7 +109,7 @@ CREATE TABLE IF NOT EXISTS mes_quality_check (
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_quality_sn (product_sn),
   KEY idx_quality_work_order (work_order_id)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_product_storage (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -119,7 +123,7 @@ CREATE TABLE IF NOT EXISTS mes_product_storage (
   UNIQUE KEY uk_storage_sn (product_sn),
   KEY idx_storage_location (location_code),
   KEY idx_storage_work_order (work_order_id)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 已有加密密码兼容：当前需求改为明文密码，默认账号统一设置为 Mes12345。
 UPDATE mes_employee SET password = 'Mes12345' WHERE password REGEXP '^[0-9a-fA-F]{64}$';

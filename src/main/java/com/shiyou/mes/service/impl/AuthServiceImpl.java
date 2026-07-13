@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 @Service
 public class AuthServiceImpl implements AuthService {
-    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,20}$");
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,20}$");
 
     private final EmployeeMapper employeeMapper;
     private final JwtUtil jwtUtil;

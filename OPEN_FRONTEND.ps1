@@ -1,3 +1,4 @@
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 param(
     [string]$Url = "http://127.0.0.1:5173",
     [int]$TimeoutSeconds = 120
