@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "成品入库", description = "仓管员对质检合格产品进行入库和库存查询")
+@Tag(name = "????", description = "???????????????????")
 @RestController
 @RequestMapping("/storage")
 public class ProductStorageController {
@@ -21,42 +21,42 @@ public class ProductStorageController {
         this.productStorageService = productStorageService;
     }
 
-    @Operation(summary = "查询入库记录", description = "管理员或仓管员查看成品入库历史")
+    @Operation(summary = "??????")
     @GetMapping("/list")
     @RequireRole({RoleType.ADMIN, RoleType.WAREHOUSE})
     public ResultData list(PageQuery query, String locationCode) {
         return ResultData.success(productStorageService.list(query, locationCode));
     }
 
-    @Operation(summary = "查询入库详情", description = "根据入库记录 ID 查看产品 SN、工单、库位和入库人员")
-    @GetMapping("/{id}")
+    @Operation(summary = "??????")
+    @GetMapping("/{id:\\d+}")
     @RequireRole({RoleType.ADMIN, RoleType.WAREHOUSE})
     public ResultData detail(@PathVariable Long id) {
         return ResultData.success(productStorageService.getById(id));
     }
 
-    @Operation(summary = "成品入库", description = "仓管员将质检合格的产品登记入库")
+    @Operation(summary = "????")
     @PostMapping("/in")
     @RequireRole({RoleType.WAREHOUSE})
     public ResultData storageIn(@RequestBody StorageInRequest request) {
         return ResultData.success(productStorageService.storageIn(request));
     }
 
-    @Operation(summary = "修改入库记录", description = "管理员维护或修正成品入库记录")
+    @Operation(summary = "??????")
     @PutMapping
     @RequireRole({RoleType.ADMIN})
     public ResultData update(@RequestBody ProductStorage storage) {
         return ResultData.success(productStorageService.update(storage));
     }
 
-    @Operation(summary = "删除入库记录", description = "管理员删除成品入库记录")
-    @DeleteMapping("/{id}")
+    @Operation(summary = "??????")
+    @DeleteMapping("/{id:\\d+}")
     @RequireRole({RoleType.ADMIN})
     public ResultData delete(@PathVariable Long id) {
         return ResultData.success(productStorageService.delete(id));
     }
 
-    @Operation(summary = "查看库存汇总", description = "按库位或型号查看成品库存汇总信息")
+    @Operation(summary = "??????")
     @GetMapping("/summary")
     @RequireRole({RoleType.ADMIN, RoleType.WAREHOUSE})
     public ResultData stockSummary() {

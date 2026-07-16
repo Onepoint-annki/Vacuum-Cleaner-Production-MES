@@ -54,7 +54,7 @@ public class MaterialServiceImpl implements MaterialService {
 
     private void validate(Material material, boolean create) {
         if (material == null) throw new BusinessException(ResultCode.PARAM_ERROR, "物料信息不能为空");
-        if (!create && material.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "物料ID不能为空");
+        if (!create && material.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "物料记录不能为空");
         if (isBlank(material.getMaterialCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "物料编码不能为空");
         if (isBlank(material.getMaterialName())) throw new BusinessException(ResultCode.PARAM_ERROR, "物料名称不能为空");
         checkRange(material.getStockNum(), "库存数量");

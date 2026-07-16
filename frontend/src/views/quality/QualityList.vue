@@ -17,7 +17,7 @@
         <el-button type="primary" @click="load">查询</el-button><el-button @click="resetQuery">重置</el-button>
       </div>
       <el-table :data="rows" border>
-        <el-table-column prop="productSn" label="产品SN"/><el-table-column prop="orderNo" label="工单编号"/><el-table-column prop="inspectorName" label="质检员"/>
+        <el-table-column prop="productSn" label="产品SN"/><el-table-column prop="orderNo" label="工单编号"/><el-table-column label="检验类型"><template #default="s">{{ s.row.checkType === 1 ? '返工复检' : '生产初检' }}</template></el-table-column><el-table-column prop="reworkNo" label="关联返工单号"/><el-table-column prop="inspectorName" label="质检员"/>
         <el-table-column label="结果"><template #default="s"><el-tag :type="s.row.result===1?'success':'danger'">{{ qualityResultMap[s.row.result] || text(s.row.result) }}</el-tag></template></el-table-column>
         <el-table-column label="缺陷描述"><template #default="s">{{ text(s.row.defectDesc) }}</template></el-table-column><el-table-column label="质检时间"><template #default="s">{{ text(s.row.checkTime) }}</template></el-table-column>
         <el-table-column label="操作" width="90"><template #default="s"><el-button size="small" @click="detail(s.row)">详情</el-button></template></el-table-column>

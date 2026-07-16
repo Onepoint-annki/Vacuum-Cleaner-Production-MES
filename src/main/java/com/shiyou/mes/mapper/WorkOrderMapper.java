@@ -57,8 +57,8 @@ public interface WorkOrderMapper {
             """)
     int updateStatus(@Param("id") Long id, @Param("status") Integer status);
 
-    @Update("UPDATE mes_work_order SET finish_num = LEAST(plan_num, finish_num + 1), update_time = NOW() WHERE id = #{id}")
-    int increaseFinishNum(@Param("id") Long id);
+    @Update("UPDATE mes_work_order SET finish_num = LEAST(plan_num, finish_num + #{qty}), update_time = NOW() WHERE id = #{id}")
+    int increaseFinishNum(@Param("id") Long id, @Param("qty") Integer qty);
 
     @Delete("DELETE FROM mes_work_order WHERE id = #{id}")
     int delete(@Param("id") Long id);

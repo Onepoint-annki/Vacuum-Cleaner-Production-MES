@@ -1,0 +1,2 @@
+"id"	"product_sn"	"work_order_id"	"location_code"	"operator_id"	"storage_time"	"create_time"	"update_time"
+"2"	"Test2"	"7"	"111"	"4"	"13/7/2026 09:29:43"	"13/7/2026 09:29:43"	"13/7/2026 09:29:43"

@@ -18,7 +18,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/profile")
 public class ProfileController {
-    @Operation(summary = "查看当前登录身份", description = "返回当前请求头中的工号、姓名、角色和员工ID")
+    @Operation(summary = "查看当前登录身份", description = "返回当前请求头中的工号、姓名和角色")
     @GetMapping("/me")
     @RequireRole({RoleType.OPERATOR, RoleType.QUALITY, RoleType.ADMIN, RoleType.WAREHOUSE})
     public ResultData me(HttpServletRequest request) {

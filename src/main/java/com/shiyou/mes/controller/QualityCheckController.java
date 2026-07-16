@@ -28,7 +28,7 @@ public class QualityCheckController {
         return ResultData.success(qualityCheckService.list(query, workOrderId, result));
     }
 
-    @Operation(summary = "查询质检详情", description = "根据质检记录 ID 查看产品 SN、检验员、检验结果和缺陷描述")
+    @Operation(summary = "查询质检详情", description = "根据质检记录编号查看产品 SN、检验员、检验结果和缺陷描述")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN, RoleType.QUALITY})
     public ResultData detail(@PathVariable Long id) {
@@ -40,6 +40,21 @@ public class QualityCheckController {
     @RequireRole({RoleType.QUALITY})
     public ResultData check(@RequestBody QualityCheckRequest request) {
         return ResultData.success(qualityCheckService.check(request));
+    }
+
+
+    @Operation(summary = "查询待复检任务", description = "质检员查看已完成返工且尚未复检的返工任务")
+    @GetMapping("/recheck/pending")
+    @RequireRole({RoleType.ADMIN, RoleType.QUALITY})
+    public ResultData pendingRecheck(PageQuery query, Long workOrderId) {
+        return ResultData.success(qualityCheckService.pendingRecheck(query, workOrderId));
+    }
+
+    @Operation(summary = "登记返工后复检结果", description = "质检员对完成返工后的产品重新登记复检结果并关联原始不合格记录和返工记录")
+    @PostMapping("/recheck")
+    @RequireRole({RoleType.QUALITY})
+    public ResultData recheck(@RequestBody QualityCheckRequest request) {
+        return ResultData.success(qualityCheckService.recheck(request));
     }
 
     @Operation(summary = "修改质检记录", description = "管理员维护或修正质检结果和缺陷描述")

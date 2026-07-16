@@ -27,7 +27,7 @@ public class MaterialController {
         return ResultData.success(materialService.list(query));
     }
 
-    @Operation(summary = "查询物料详情", description = "根据物料 ID 查看物料编码、库存和安全库存信息")
+    @Operation(summary = "查询物料详情", description = "根据物料编码查看物料、库存和安全库存信息")
     @GetMapping("/{id}")
     public ResultData detail(@PathVariable Long id) {
         return ResultData.success(materialService.getById(id));

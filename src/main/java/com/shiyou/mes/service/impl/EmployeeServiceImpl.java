@@ -50,7 +50,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public boolean update(Employee employee) {
-        if (employee == null || employee.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "员工ID不能为空");
+        if (employee == null || employee.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "员工记录不能为空");
         Employee oldEmployee = employeeMapper.getById(employee.getId());
         if (oldEmployee == null) throw new BusinessException(ResultCode.NOT_FOUND, "员工不存在");
         validateForSave(employee, false);
@@ -65,7 +65,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public boolean updateStatus(Long id, Integer status) {
-        if (id == null) throw new BusinessException(ResultCode.PARAM_ERROR, "员工ID不能为空");
+        if (id == null) throw new BusinessException(ResultCode.PARAM_ERROR, "员工记录不能为空");
         if (status == null || (status != 0 && status != 1)) throw new BusinessException(ResultCode.PARAM_ERROR, "员工状态只能为启用或禁用");
         if (employeeMapper.updateStatus(id, status) <= 0) throw new BusinessException(ResultCode.NOT_FOUND, "员工不存在");
         return true;

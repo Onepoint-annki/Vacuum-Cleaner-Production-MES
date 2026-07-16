@@ -1,0 +1,1 @@
+"id"	"work_order_id"	"product_sn"	"reporter_id"	"exception_type"	"severity"	"status"	"description"	"handle_result"	"handler_id"	"report_time"	"handle_time"	"create_time"	"update_time"

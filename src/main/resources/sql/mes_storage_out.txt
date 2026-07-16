@@ -1,0 +1,1 @@
+"id"	"product_sn"	"work_order_id"	"operator_id"	"out_type"	"receiver"	"remark"	"out_time"	"create_time"	"update_time"

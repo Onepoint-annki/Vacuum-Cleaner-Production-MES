@@ -1,0 +1,1 @@
+"id"	"product_sn"	"work_order_id"	"quality_check_id"	"inspector_id"	"operator_id"	"status"	"defect_desc"	"rework_requirement"	"rework_result"	"assign_time"	"finish_time"	"create_time"	"update_time"

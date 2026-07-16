@@ -10,4 +10,7 @@ public class ProduceStartRequest {
     private String employeeEmpNo;
     private Long equipmentId;
     private String productSn;
+    private Integer produceQty;
+    /** ????????????????? */
+    private Long reworkTaskId;
 }

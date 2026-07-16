@@ -27,7 +27,7 @@ public class EquipmentController {
         return ResultData.success(equipmentService.list(query));
     }
 
-    @Operation(summary = "查询设备详情", description = "根据设备 ID 查看单台设备的台账信息")
+    @Operation(summary = "查询设备详情", description = "根据设备编码查看单台设备的台账信息")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN, RoleType.OPERATOR})
     public ResultData detail(@PathVariable Long id) {

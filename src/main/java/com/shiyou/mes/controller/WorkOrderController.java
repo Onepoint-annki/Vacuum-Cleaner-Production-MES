@@ -28,7 +28,7 @@ public class WorkOrderController {
         return ResultData.success(workOrderService.list(query, status));
     }
 
-    @Operation(summary = "查询工单详情", description = "根据工单 ID 查看工单详细信息")
+    @Operation(summary = "查询工单详情", description = "根据工单编号查看工单详细信息")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN, RoleType.OPERATOR, RoleType.QUALITY, RoleType.WAREHOUSE})
     public ResultData detail(@PathVariable Long id) {

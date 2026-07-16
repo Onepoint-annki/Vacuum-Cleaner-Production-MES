@@ -103,12 +103,20 @@ CREATE TABLE IF NOT EXISTS mes_quality_check (
   work_order_id BIGINT NOT NULL COMMENT '工单ID',
   inspector_id BIGINT NOT NULL COMMENT '质检员ID',
   result TINYINT NOT NULL COMMENT '1合格,0不合格',
+  check_qty INT NOT NULL DEFAULT 1 COMMENT '检验数量',
+  pass_qty INT NOT NULL DEFAULT 0 COMMENT '合格数量',
+  fail_qty INT NOT NULL DEFAULT 0 COMMENT '不合格数量',
   defect_desc VARCHAR(255) COMMENT '缺陷描述',
+  check_type TINYINT NOT NULL DEFAULT 0 COMMENT '检验类型：0生产初检，1返工复检',
+  original_check_id BIGINT NULL COMMENT '原始不合格质检记录ID',
+  rework_task_id BIGINT NULL COMMENT '关联返工任务ID',
   check_time DATETIME,
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
   update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uk_quality_sn (product_sn),
-  KEY idx_quality_work_order (work_order_id)
+  KEY idx_quality_sn (product_sn),
+  KEY idx_quality_work_order (work_order_id),
+  KEY idx_quality_original_check (original_check_id),
+  UNIQUE KEY uk_quality_rework_task (rework_task_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS mes_product_storage (

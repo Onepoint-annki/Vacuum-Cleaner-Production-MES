@@ -28,7 +28,7 @@ public class EmployeeController {
         return ResultData.success(employeeService.list(query).stream().map(EmployeeView::from).collect(Collectors.toList()));
     }
 
-    @Operation(summary = "查询员工详情", description = "根据员工ID查看员工信息")
+    @Operation(summary = "查询员工详情", description = "根据工号查看员工信息")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN})
     public ResultData detail(@PathVariable Long id) { return ResultData.success(EmployeeView.from(employeeService.getById(id))); }

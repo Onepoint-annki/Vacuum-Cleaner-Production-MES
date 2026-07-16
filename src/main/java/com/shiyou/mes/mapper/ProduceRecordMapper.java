@@ -10,7 +10,7 @@ public interface ProduceRecordMapper {
     @Select("""
             SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
                    pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
-                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+                   pr.produce_qty, pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
             FROM mes_produce_record pr
             LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
             LEFT JOIN mes_process mp ON pr.process_id = mp.id
@@ -35,7 +35,7 @@ public interface ProduceRecordMapper {
     @Select("""
             SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
                    pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
-                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+                   pr.produce_qty, pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
             FROM mes_produce_record pr
             LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
             LEFT JOIN mes_process mp ON pr.process_id = mp.id
@@ -48,7 +48,7 @@ public interface ProduceRecordMapper {
     @Select("""
             SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
                    pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
-                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+                   pr.produce_qty, pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
             FROM mes_produce_record pr
             LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
             LEFT JOIN mes_process mp ON pr.process_id = mp.id
@@ -74,7 +74,7 @@ public interface ProduceRecordMapper {
     @Select("""
             SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
                    pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
-                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+                   pr.produce_qty, pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
             FROM mes_produce_record pr
             LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
             LEFT JOIN mes_process mp ON pr.process_id = mp.id
@@ -97,8 +97,8 @@ public interface ProduceRecordMapper {
                                        @Param("workOrderId") Long workOrderId, @Param("offset") int offset, @Param("limit") int limit);
 
     @Insert("""
-            INSERT INTO mes_produce_record(product_sn, work_order_id, process_id, employee_id, equipment_id, status, start_time, remark, create_time, update_time)
-            VALUES(#{productSn}, #{workOrderId}, #{processId}, #{employeeId}, #{equipmentId}, 0, NOW(), #{remark}, NOW(), NOW())
+            INSERT INTO mes_produce_record(product_sn, work_order_id, process_id, employee_id, equipment_id, produce_qty, status, start_time, remark, create_time, update_time)
+            VALUES(#{productSn}, #{workOrderId}, #{processId}, #{employeeId}, #{equipmentId}, #{produceQty}, 0, NOW(), #{remark}, NOW(), NOW())
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(ProduceRecord record);
@@ -109,7 +109,7 @@ public interface ProduceRecordMapper {
     @Update("""
             UPDATE mes_produce_record
             SET product_sn = #{productSn}, work_order_id = #{workOrderId}, process_id = #{processId},
-                employee_id = #{employeeId}, equipment_id = #{equipmentId}, status = #{status},
+                employee_id = #{employeeId}, equipment_id = #{equipmentId}, produce_qty = #{produceQty}, status = #{status},
                 start_time = #{startTime}, end_time = #{endTime}, remark = #{remark}, update_time = NOW()
             WHERE id = #{id}
             """)
@@ -120,7 +120,7 @@ public interface ProduceRecordMapper {
     @Select("""
             SELECT pr.id, pr.product_sn, pr.work_order_id, wo.order_no, pr.process_id, mp.process_name,
                    pr.employee_id, emp.emp_name AS employee_name, pr.equipment_id, eq.equipment_name,
-                   pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
+                   pr.produce_qty, pr.status, pr.start_time, pr.end_time, pr.remark, pr.create_time, pr.update_time
             FROM mes_produce_record pr
             LEFT JOIN mes_work_order wo ON pr.work_order_id = wo.id
             LEFT JOIN mes_process mp ON pr.process_id = mp.id

@@ -29,7 +29,7 @@ public class ProduceController {
         return ResultData.success(produceService.list(query, workOrderId, status));
     }
 
-    @Operation(summary = "查询生产记录详情", description = "根据生产记录 ID 查看产品 SN、工单、工序、员工、设备和时间信息")
+    @Operation(summary = "查询生产记录详情", description = "根据生产记录编号查看产品 SN、工单、工序、员工、设备和时间信息")
     @GetMapping("/records/{id}")
     @RequireRole({RoleType.ADMIN, RoleType.OPERATOR})
     public ResultData detail(@PathVariable Long id) {

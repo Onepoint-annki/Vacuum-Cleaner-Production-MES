@@ -16,19 +16,18 @@
   </el-container>
 </template>
 <script setup>
-import { computed, reactive } from 'vue'
-import { UserFilled } from '@element-plus/icons-vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearAuth, getAuth } from '../store/auth'
-import { roleMap } from '../utils/format'
-const route = useRoute(); const router = useRouter(); const auth = reactive(getAuth())
+const route = useRoute(), router = useRouter(), auth = computed(() => getAuth())
+const roleMap = { 1: '操作工', 2: '质检员', 3: '管理员', 4: '仓管员' }
 const allMenus = {
-  1: [{ title: '我的工单', path: '/my-work-orders', icon: 'Tickets' }, { title: '工序报工', path: '/produce-work', icon: 'EditPen' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '设备状态', path: '/equipment', icon: 'Monitor' }],
-  2: [{ title: '待检任务', path: '/pending-quality', icon: 'Clock' }, { title: '质检登记', path: '/quality-list', icon: 'CircleCheck' }, { title: '质检统计', path: '/quality-statistics', icon: 'DataAnalysis' }],
-  3: [{ title: '数据看板', path: '/dashboard', icon: 'DataBoard' }, { title: '员工管理', path: '/employee', icon: 'User' }, { title: '设备管理', path: '/equipment', icon: 'Monitor' }, { title: '物料管理', path: '/material', icon: 'Box' }, { title: '工序管理', path: '/process', icon: 'Operation' }, { title: '工单管理', path: '/work-order', icon: 'Tickets' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '质检记录', path: '/quality-list', icon: 'CircleCheck' }, { title: '入库记录', path: '/storage-list', icon: 'House' }],
-  4: [{ title: '成品入库', path: '/storage-in', icon: 'House' }, { title: '入库记录', path: '/storage-list', icon: 'List' }, { title: '库存汇总', path: '/storage-summary', icon: 'DataLine' }]
+  1: [{ title: '我的工单', path: '/my-work-orders', icon: 'Tickets' }, { title: '生产报工', path: '/produce-work', icon: 'Operation' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '异常上报', path: '/production-exception', icon: 'Warning' }, { title: '返工任务', path: '/rework-task', icon: 'RefreshLeft' }, { title: '设备状态', path: '/equipment', icon: 'Monitor' }],
+  2: [{ title: '待检任务', path: '/pending-quality', icon: 'Clock' }, { title: '质检登记', path: '/quality-list', icon: 'CircleCheck' }, { title: '返工任务', path: '/rework-task', icon: 'RefreshLeft' }, { title: '返工管理', path: '/rework-manage', icon: 'EditPen' }, { title: '质检统计', path: '/quality-statistics', icon: 'DataAnalysis' }],
+  3: [{ title: '数据看板', path: '/dashboard', icon: 'DataBoard' }, { title: '员工管理', path: '/employee', icon: 'User' }, { title: '设备管理', path: '/equipment', icon: 'Monitor' }, { title: '物料管理', path: '/material', icon: 'Box' }, { title: '工序管理', path: '/process', icon: 'Operation' }, { title: '工单管理', path: '/work-order', icon: 'Tickets' }, { title: '生产记录', path: '/produce-record', icon: 'Document' }, { title: '质检记录', path: '/quality-list', icon: 'CircleCheck' }, { title: '库存列表', path: '/storage-list', icon: 'House' }, { title: '库存流水', path: '/inventory-movement', icon: 'DataLine' }],
+  4: [{ title: '成品入库', path: '/storage-in', icon: 'House' }, { title: '产品出库', path: '/storage-out', icon: 'TakeawayBox' }, { title: '库存列表', path: '/storage-list', icon: 'List' }, { title: '库存汇总', path: '/storage-summary', icon: 'DataLine' }, { title: '库存流水', path: '/inventory-movement', icon: 'Tickets' }]
 }
-const menus = computed(() => allMenus[Number(auth.role)] || [])
+const menus = computed(() => allMenus[Number(auth.value.role)] || [])
 function logout() { clearAuth(); router.replace('/login') }
 </script>
 <style scoped>

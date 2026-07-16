@@ -13,7 +13,16 @@ public class QualityCheck {
     private Long inspectorId;
     private String inspectorName;
     private Integer result;
+    private Integer checkQty;
+    private Integer passQty;
+    private Integer failQty;
     private String defectDesc;
+    private Integer checkType;
+    private Long originalCheckId;
+    private Long reworkTaskId;
+    private String reworkNo;
+    private String generatedReworkNo;
+    private Integer originalResult;
     private LocalDateTime checkTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;

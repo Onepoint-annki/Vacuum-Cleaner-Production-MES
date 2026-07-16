@@ -16,6 +16,7 @@ public class ProduceRecord {
     private String employeeName;
     private Long equipmentId;
     private String equipmentName;
+    private Integer produceQty;
     private Integer status;
     private LocalDateTime startTime;
     private LocalDateTime endTime;

@@ -5,16 +5,19 @@ import com.shiyou.mes.dto.PageQuery;
 import com.shiyou.mes.dto.StorageInRequest;
 import com.shiyou.mes.entity.Employee;
 import com.shiyou.mes.entity.ProductStorage;
+import com.shiyou.mes.entity.InventoryMovement;
 import com.shiyou.mes.entity.WorkOrder;
 import com.shiyou.mes.entity.QualityCheck;
 import com.shiyou.mes.exception.BusinessException;
 import com.shiyou.mes.mapper.EmployeeMapper;
+import com.shiyou.mes.mapper.InventoryMovementMapper;
 import com.shiyou.mes.mapper.ProductStorageMapper;
 import com.shiyou.mes.mapper.QualityCheckMapper;
 import com.shiyou.mes.mapper.WorkOrderMapper;
 import com.shiyou.mes.service.ProductStorageService;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -25,12 +28,14 @@ public class ProductStorageServiceImpl implements ProductStorageService {
     private final QualityCheckMapper qualityCheckMapper;
     private final EmployeeMapper employeeMapper;
     private final WorkOrderMapper workOrderMapper;
+    private final InventoryMovementMapper inventoryMovementMapper;
 
-    public ProductStorageServiceImpl(ProductStorageMapper productStorageMapper, QualityCheckMapper qualityCheckMapper, EmployeeMapper employeeMapper, WorkOrderMapper workOrderMapper) {
+    public ProductStorageServiceImpl(ProductStorageMapper productStorageMapper, QualityCheckMapper qualityCheckMapper, EmployeeMapper employeeMapper, WorkOrderMapper workOrderMapper, InventoryMovementMapper inventoryMovementMapper) {
         this.productStorageMapper = productStorageMapper;
         this.qualityCheckMapper = qualityCheckMapper;
         this.employeeMapper = employeeMapper;
         this.workOrderMapper = workOrderMapper;
+        this.inventoryMovementMapper = inventoryMovementMapper;
     }
 
     @Override
@@ -46,6 +51,7 @@ public class ProductStorageServiceImpl implements ProductStorageService {
     }
 
     @Override
+    @Transactional
     public boolean storageIn(StorageInRequest request) {
         validateStorageIn(request);
         if (productStorageMapper.getByProductSn(request.getProductSn()) != null) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库");
@@ -59,7 +65,24 @@ public class ProductStorageServiceImpl implements ProductStorageService {
         storage.setWorkOrderId(workOrderId);
         storage.setLocationCode(request.getLocationCode().trim());
         storage.setOperatorId(operatorId);
-        try { return productStorageMapper.insert(storage) > 0; }
+        try {
+            boolean ok = productStorageMapper.insert(storage) > 0;
+            if (ok) {
+                InventoryMovement movement = new InventoryMovement();
+                movement.setProductSn(storage.getProductSn());
+                movement.setWorkOrderId(storage.getWorkOrderId());
+                movement.setLocationCode(storage.getLocationCode());
+                movement.setMovementType(1);
+                movement.setQty(1);
+                movement.setBizNo("STORAGE_IN:" + storage.getId());
+                movement.setOperatorId(storage.getOperatorId());
+                movement.setRemark("????");
+                if (inventoryMovementMapper.countByBizNo(movement.getBizNo()) == 0) {
+                    inventoryMovementMapper.insert(movement);
+                }
+            }
+            return ok;
+        }
         catch (DuplicateKeyException e) { throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库"); }
     }
 

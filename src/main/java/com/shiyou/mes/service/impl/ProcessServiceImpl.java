@@ -58,7 +58,7 @@ public class ProcessServiceImpl implements ProcessService {
 
     private void validate(Process process, boolean create) {
         if (process == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工序信息不能为空");
-        if (!create && process.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工序ID不能为空");
+        if (!create && process.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工序记录不能为空");
         if (isBlank(process.getProcessCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "工序编码不能为空");
         if (isBlank(process.getProcessName())) throw new BusinessException(ResultCode.PARAM_ERROR, "工序名称不能为空");
         if (process.getSortNo() != null && (process.getSortNo() < 0 || process.getSortNo() > 9999)) throw new BusinessException(ResultCode.PARAM_ERROR, "排序号必须在0到9999之间");

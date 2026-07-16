@@ -43,7 +43,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
 
     @Override
     public boolean update(WorkOrder workOrder) {
-        if (workOrder == null || workOrder.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工单ID不能为空");
+        if (workOrder == null || workOrder.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号不能为空");
         WorkOrder old = workOrderMapper.getById(workOrder.getId());
         if (old == null) throw new BusinessException(ResultCode.NOT_FOUND, "工单不存在");
         if (isBlank(workOrder.getOrderNo())) workOrder.setOrderNo(old.getOrderNo());

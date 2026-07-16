@@ -1,0 +1,14 @@
+<template>
+  <div class="page"><div class="page-header"><div><h2 class="page-title">生产异常上报</h2><p class="page-desc">记录生产过程中的异常问题，便于后续跟踪和处理</p></div><el-button @click="load">刷新</el-button></div>
+  <el-card class="page-card"><el-form :model="form" label-width="90px" class="form-inline"><el-form-item label="产品SN"><el-input v-model.trim="form.productSn" placeholder="请输入产品SN" /></el-form-item><el-form-item label="工单编号"><el-input-number v-model="form.workOrderId" :min="1" placeholder="可选" /></el-form-item><el-form-item label="异常类型"><el-input v-model.trim="form.exceptionType" placeholder="请输入异常类型，如设备故障" /></el-form-item><el-form-item label="异常描述"><el-input v-model.trim="form.exceptionDesc" type="textarea" placeholder="请描述异常现象、位置和影响" /></el-form-item><el-form-item><el-button type="primary" @click="submit">提交上报</el-button><el-button @click="reset">重置</el-button></el-form-item></el-form>
+  <el-divider />
+  <div class="toolbar"><el-input v-model.trim="query.keyword" clearable placeholder="产品SN/工单/异常类型" style="width:260px" @keyup.enter="load"/><el-select v-model="query.status" clearable placeholder="状态" style="width:140px"><el-option label="待处理" :value="0"/><el-option label="处理中" :value="1"/><el-option label="已处理" :value="2"/></el-select><el-button type="primary" @click="load">查询</el-button></div>
+  <el-table :data="rows" border><el-table-column prop="productSn" label="产品SN"/><el-table-column prop="orderNo" label="工单编号"/><el-table-column prop="exceptionType" label="异常类型"/><el-table-column prop="exceptionDesc" label="异常描述" show-overflow-tooltip/><el-table-column label="状态"><template #default="s"><el-tag :type="statusType(s.row.status)">{{ statusText(s.row.status) }}</el-tag></template></el-table-column><el-table-column prop="handleResult" label="处理结果" show-overflow-tooltip/><el-table-column prop="reportTime" label="上报时间"/></el-table></el-card></div>
+</template>
+<script setup>
+import { onMounted, reactive, ref } from 'vue'; import { ElMessage } from 'element-plus'; import { getProductionExceptionList, reportProductionException } from '../../api/productionException'; import { asList, buildQueryParams } from '../../utils/format'
+const rows=ref([]); const form=reactive({productSn:'',workOrderId:null,exceptionType:'',exceptionDesc:''}); const query=reactive({keyword:'',status:null,queryField:'all'});
+const statusText=(v)=>({0:'待处理',1:'处理中',2:'已处理'}[Number(v)]||'未知'); const statusType=(v)=>({0:'warning',1:'primary',2:'success'}[Number(v)]||'info')
+async function load(){ rows.value=asList(await getProductionExceptionList({...buildQueryParams(query),status:query.status})) } function reset(){Object.assign(form,{productSn:'',workOrderId:null,exceptionType:'',exceptionDesc:''})}
+async function submit(){ if(!form.exceptionType||!form.exceptionDesc){ElMessage.warning('请填写异常类型和异常描述');return} await reportProductionException(form); ElMessage.success('异常已上报'); reset(); load() } onMounted(load)
+</script>

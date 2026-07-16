@@ -1,12 +1,3 @@
-# DeepSeek大模型配置（替换为自己的密钥）
-deepseek:
-  api-key: ${DEEPSEEK_API_KEY:}
-  api-url: https://api.deepseek.com/v1/chat/completions
-  model: deepseek-chat  # 最新通用模型，支持R1推理能力
-  temperature: 0.2  # 健康咨询需要严谨，数值越低回答越准确，建议0.1-0.3
-  max-tokens: 2048  # 单次回答最大长度
-
-# 数据库的驱动
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/vacuum_mes?useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&characterSetResults=utf8mb4&useSSL=false&serverTimezone=Asia/Shanghai

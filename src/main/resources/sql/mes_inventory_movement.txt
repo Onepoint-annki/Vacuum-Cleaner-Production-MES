@@ -1,0 +1,1 @@
+"id"	"product_sn"	"work_order_id"	"location_code"	"movement_type"	"qty"	"operator_id"	"biz_no"	"remark"	"movement_time"	"create_time"

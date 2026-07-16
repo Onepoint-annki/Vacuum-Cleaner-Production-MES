@@ -58,7 +58,7 @@ public class EquipmentServiceImpl implements EquipmentService {
 
     private void validate(Equipment equipment, boolean create) {
         if (equipment == null) throw new BusinessException(ResultCode.PARAM_ERROR, "设备信息不能为空");
-        if (!create && equipment.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "设备ID不能为空");
+        if (!create && equipment.getId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "设备记录不能为空");
         if (isBlank(equipment.getEquipmentCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "设备编码不能为空");
         if (isBlank(equipment.getEquipmentName())) throw new BusinessException(ResultCode.PARAM_ERROR, "设备名称不能为空");
         if (equipment.getEquipmentCode().length() > 50) throw new BusinessException(ResultCode.PARAM_ERROR, "设备编码长度不能超过50个字符");

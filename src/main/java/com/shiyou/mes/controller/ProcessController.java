@@ -23,7 +23,7 @@ public class ProcessController {
     @RequireRole({RoleType.ADMIN, RoleType.OPERATOR})
     public ResultData list(PageQuery query) { return ResultData.success(processService.list(query)); }
 
-    @Operation(summary = "查询工序详情", description = "根据工序ID查看工序信息")
+    @Operation(summary = "查询工序详情", description = "根据工序编码查看工序信息")
     @GetMapping("/{id}")
     @RequireRole({RoleType.ADMIN, RoleType.OPERATOR})
     public ResultData detail(@PathVariable Long id) { return ResultData.success(processService.getById(id)); }
