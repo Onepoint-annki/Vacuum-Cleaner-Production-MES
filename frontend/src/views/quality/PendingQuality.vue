@@ -3,7 +3,6 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">待检任务</h2>
-        <p class="page-desc">包含生产完工后的初检任务，以及返工完成后的复检任务</p>
       </div>
       <el-button @click="loadAll">刷新</el-button>
     </div>

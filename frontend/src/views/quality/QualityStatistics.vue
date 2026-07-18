@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="page-header">
-      <div><h2 class="page-title">质检统计</h2><p class="page-desc">统计质检结果、合格率和主要缺陷分布</p></div>
+      <div><h2 class="page-title">质检统计</h2></div>
       <el-button type="primary" :icon="Refresh" @click="load">刷新</el-button>
     </div>
     <div class="stat-grid">

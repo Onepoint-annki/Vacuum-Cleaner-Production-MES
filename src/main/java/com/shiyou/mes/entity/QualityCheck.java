@@ -10,6 +10,7 @@ public class QualityCheck {
     private String productSn;
     private Long workOrderId;
     private String orderNo;
+    private String productModel;
     private Long inspectorId;
     private String inspectorName;
     private Integer result;

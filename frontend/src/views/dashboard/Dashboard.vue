@@ -3,7 +3,6 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">数据看板</h2>
-        <p class="page-desc">汇总工单、产量、待检、设备和库存预警，辅助快速掌握生产状态</p>
       </div>
       <el-button type="primary" :icon="Refresh" @click="load">刷新</el-button>
     </div>

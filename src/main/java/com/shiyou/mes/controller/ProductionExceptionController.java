@@ -17,12 +17,31 @@ public class ProductionExceptionController {
     public ProductionExceptionController(ProductionExceptionService service) { this.service = service; }
 
     @GetMapping("/list")
-    @RequireRole({RoleType.OPERATOR})
+    @RequireRole({RoleType.OPERATOR, RoleType.ADMIN})
     public ResultData list(PageQuery query, Integer status, HttpServletRequest request) { return ResultData.success(service.list(query, status, request)); }
 
+    @GetMapping("/{id:\\d+}")
+    @RequireRole({RoleType.OPERATOR, RoleType.ADMIN})
+    public ResultData detail(@PathVariable Long id) { return ResultData.success(service.getById(id)); }
+
+    @GetMapping("/report-work-orders")
+    @RequireRole({RoleType.OPERATOR, RoleType.ADMIN})
+    public ResultData reportWorkOrders() { return ResultData.success(service.listReportableWorkOrders()); }
+
+    @GetMapping("/product-sn-options")
+    @RequireRole({RoleType.OPERATOR, RoleType.ADMIN})
+    public ResultData productSnOptions(Long workOrderId) { return ResultData.success(service.listProductSnOptions(workOrderId)); }
     @PostMapping("/report")
     @RequireRole({RoleType.OPERATOR})
     public ResultData report(@RequestBody ProductionExceptionRequest body, HttpServletRequest request) { return ResultData.success(service.report(body, request)); }
+
+    @PutMapping
+    @RequireRole({RoleType.ADMIN})
+    public ResultData update(@RequestBody ProductionExceptionRequest body) { return ResultData.success(service.update(body)); }
+
+    @DeleteMapping("/{id:\\d+}")
+    @RequireRole({RoleType.ADMIN})
+    public ResultData delete(@PathVariable Long id) { return ResultData.success(service.delete(id)); }
 
     @PutMapping("/handle")
     @RequireRole({RoleType.ADMIN})

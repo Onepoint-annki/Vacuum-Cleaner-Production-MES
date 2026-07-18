@@ -3,7 +3,6 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">返工管理</h2>
-        <p class="page-desc">从不合格质检记录中选择工单，自动生成并派发返工任务</p>
       </div>
       <el-button @click="loadAll">刷新</el-button>
     </div>
@@ -11,7 +10,7 @@
     <el-card class="page-card" header="创建返工单">
       <el-form :model="form" label-width="120px" class="form-inline">
         <el-form-item label="不合格工单" required>
-          <el-select v-model="form.qualityCheckId" filterable clearable placeholder="请选择不合格质检记录对应的工单" style="width: 760px">
+          <el-select v-model="form.qualityCheckId" filterable clearable placeholder="请选择不合格质检记录关联的工单" style="width: 760px">
             <el-option
               v-for="item in failedQualityRows"
               :key="item.id"
@@ -132,10 +131,11 @@ function reset() { Object.assign(form, { qualityCheckId: null, reworkDesc: '' })
 async function create() {
   if (!form.qualityCheckId) { ElMessage.warning('请先选择不合格工单'); return }
   await createRework({ qualityCheckId: form.qualityCheckId, reworkDesc: form.reworkDesc })
-  ElMessage.success('返工单已生成并派发给对应操作工')
+  ElMessage.success('返工单已生成并派发给操作工')
   reset()
   loadAll()
 }
 async function setStatus(id, status) { await updateReworkStatus(id, status); ElMessage.success('状态已更新'); loadReworks() }
 onMounted(loadAll)
 </script>
+

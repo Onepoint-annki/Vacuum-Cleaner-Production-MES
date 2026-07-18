@@ -11,6 +11,6 @@ public class ProduceStartRequest {
     private Long equipmentId;
     private String productSn;
     private Integer produceQty;
-    /** ????????????????? */
+    /** 返工任务编号；普通生产报工时为空 */
     private Long reworkTaskId;
 }

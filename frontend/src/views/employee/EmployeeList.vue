@@ -3,7 +3,6 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">员工管理</h2>
-        <p class="page-desc">新增员工时需要设置初始密码，列表、详情和编辑回显均不展示密码</p>
       </div>
       <el-button type="primary" @click="openAdd">新增员工</el-button>
     </div>

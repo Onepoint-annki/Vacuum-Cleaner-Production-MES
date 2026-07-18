@@ -51,13 +51,26 @@ public class ProductStorageServiceImpl implements ProductStorageService {
     }
 
     @Override
+    public List<ProductStorage> availableForOut(PageQuery query) {
+        return productStorageMapper.availableForOut(query.safeKeyword(), query.offset(), query.limit());
+    }
+
+    @Override
+    public List<QualityCheck> pendingIn(PageQuery query) {
+        return qualityCheckMapper.listQualifiedNotStored(query.safeKeyword(), query.safeQueryField(), query.offset(), query.limit());
+    }
+
+    @Override
     @Transactional
     public boolean storageIn(StorageInRequest request) {
         validateStorageIn(request);
-        if (productStorageMapper.getByProductSn(request.getProductSn()) != null) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库");
+        if (productStorageMapper.getByProductSn(request.getProductSn()) != null) {
+            throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库");
+        }
         QualityCheck qualityCheck = qualityCheckMapper.getByProductSn(request.getProductSn());
         if (qualityCheck == null) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品尚未质检，不能入库");
         if (qualityCheck.getResult() == null || qualityCheck.getResult() != 1) throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品质检不合格，不能入库");
+
         Long workOrderId = resolveWorkOrderId(request, qualityCheck);
         Long operatorId = resolveOperatorId(request);
         ProductStorage storage = new ProductStorage();
@@ -76,21 +89,31 @@ public class ProductStorageServiceImpl implements ProductStorageService {
                 movement.setQty(1);
                 movement.setBizNo("STORAGE_IN:" + storage.getId());
                 movement.setOperatorId(storage.getOperatorId());
-                movement.setRemark("????");
+                movement.setRemark("成品入库");
                 if (inventoryMovementMapper.countByBizNo(movement.getBizNo()) == 0) {
                     inventoryMovementMapper.insert(movement);
                 }
             }
             return ok;
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库");
         }
-        catch (DuplicateKeyException e) { throw new BusinessException(ResultCode.BUSINESS_ERROR, "该产品已入库，不能重复入库"); }
     }
 
     @Override
     public boolean update(ProductStorage storage) {
-        if (storage == null || storage.getId() == null || productStorageMapper.getById(storage.getId()) == null) throw new BusinessException(ResultCode.NOT_FOUND, "入库记录不存在");
+        ProductStorage oldStorage = storage == null || storage.getId() == null ? null : productStorageMapper.getById(storage.getId());
+        if (oldStorage == null) throw new BusinessException(ResultCode.NOT_FOUND, "入库记录不存在");
         if (isBlank(storage.getProductSn())) throw new BusinessException(ResultCode.PARAM_ERROR, "产品SN不能为空");
         if (isBlank(storage.getLocationCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "库位不能为空");
+        storage.setProductSn(storage.getProductSn().trim());
+        storage.setLocationCode(storage.getLocationCode().trim());
+        if (storage.getOperatorId() == null) storage.setOperatorId(oldStorage.getOperatorId());
+        if (storage.getWorkOrderId() == null) {
+            QualityCheck qualityCheck = qualityCheckMapper.getByProductSn(storage.getProductSn());
+            storage.setWorkOrderId(qualityCheck != null && qualityCheck.getWorkOrderId() != null ? qualityCheck.getWorkOrderId() : oldStorage.getWorkOrderId());
+        }
+        if (storage.getWorkOrderId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "未找到产品SN关联的工单，无法保存入库记录");
         return productStorageMapper.update(storage) > 0;
     }
 
@@ -107,17 +130,31 @@ public class ProductStorageServiceImpl implements ProductStorageService {
         if (request == null) throw new BusinessException(ResultCode.PARAM_ERROR, "入库信息不能为空");
         if (isBlank(request.getProductSn())) throw new BusinessException(ResultCode.PARAM_ERROR, "产品SN不能为空");
         if (isBlank(request.getLocationCode())) throw new BusinessException(ResultCode.PARAM_ERROR, "库位不能为空");
-        if (request.getOperatorId() == null) throw new BusinessException(ResultCode.PARAM_ERROR, "入库人员不能为空");
+        if (request.getOperatorId() == null && isBlank(request.getOperatorEmpNo())) throw new BusinessException(ResultCode.PARAM_ERROR, "入库人员不能为空");
     }
 
     private Long resolveWorkOrderId(StorageInRequest request, QualityCheck qualityCheck) {
+        Long qualityWorkOrderId = qualityCheck == null ? null : qualityCheck.getWorkOrderId();
         if (!isBlank(request.getOrderNo())) {
             WorkOrder workOrder = workOrderMapper.getByOrderNo(request.getOrderNo().trim());
             if (workOrder == null) throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号不存在");
-            if (!workOrder.getId().equals(qualityCheck.getWorkOrderId())) throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号与产品SN不匹配");
+            if (qualityWorkOrderId != null && !workOrder.getId().equals(qualityWorkOrderId)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "工单编号与产品SN不匹配");
+            }
             return workOrder.getId();
         }
-        return request.getWorkOrderId() == null ? qualityCheck.getWorkOrderId() : request.getWorkOrderId();
+        Long requestWorkOrderId = request.getWorkOrderId();
+        if (requestWorkOrderId != null) {
+            if (qualityWorkOrderId != null && !requestWorkOrderId.equals(qualityWorkOrderId)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "所选工单与产品SN不匹配");
+            }
+            if (workOrderMapper.getById(requestWorkOrderId) == null) {
+                throw new BusinessException(ResultCode.PARAM_ERROR, "工单不存在");
+            }
+            return requestWorkOrderId;
+        }
+        if (qualityWorkOrderId == null) throw new BusinessException(ResultCode.PARAM_ERROR, "未找到产品SN关联的工单，无法入库");
+        return qualityWorkOrderId;
     }
 
     private Long resolveOperatorId(StorageInRequest request) {
@@ -129,5 +166,6 @@ public class ProductStorageServiceImpl implements ProductStorageService {
         }
         return request.getOperatorId();
     }
+
     private boolean isBlank(String v) { return v == null || v.trim().isEmpty(); }
 }

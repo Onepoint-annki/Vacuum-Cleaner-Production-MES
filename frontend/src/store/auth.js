@@ -52,6 +52,6 @@ export function getDisplayName() {
 }
 
 export function getDefaultPath(role = getRole()) {
-  const map = { 1: '/my-work-orders', 2: '/pending-quality', 3: '/dashboard', 4: '/storage-in' }
+  const map = { 1: '/my-work-orders', 2: '/pending-quality', 3: '/dashboard', 4: '/storage/pending-in' }
   return map[Number(role)] || '/login'
 }

@@ -9,8 +9,8 @@ import java.util.Map;
 @Mapper
 public interface ProductStorageMapper {
     @Select("""
-            SELECT ps.id, ps.product_sn, ps.work_order_id, wo.order_no, wo.product_model, ps.location_code,
-                   ps.operator_id, emp.emp_name AS operator_name, ps.storage_time, ps.create_time, ps.update_time
+            SELECT ps.id, ps.product_sn AS productSn, ps.work_order_id AS workOrderId, wo.order_no AS orderNo, wo.product_model AS productModel, ps.location_code AS locationCode,
+                   ps.operator_id AS operatorId, emp.emp_name AS operatorName, ps.storage_time AS storageTime, ps.create_time AS createTime, ps.update_time AS updateTime
             FROM mes_product_storage ps
             LEFT JOIN mes_work_order wo ON ps.work_order_id = wo.id
             LEFT JOIN mes_employee emp ON ps.operator_id = emp.id
@@ -30,8 +30,27 @@ public interface ProductStorageMapper {
                               @Param("offset") int offset, @Param("limit") int limit);
 
     @Select("""
-            SELECT ps.id, ps.product_sn, ps.work_order_id, wo.order_no, wo.product_model, ps.location_code,
-                   ps.operator_id, emp.emp_name AS operator_name, ps.storage_time, ps.create_time, ps.update_time
+            SELECT ps.id, ps.product_sn AS productSn, ps.work_order_id AS workOrderId, wo.order_no AS orderNo, wo.product_model AS productModel, ps.location_code AS locationCode,
+                   ps.operator_id AS operatorId, emp.emp_name AS operatorName, ps.storage_time AS storageTime, ps.create_time AS createTime, ps.update_time AS updateTime
+            FROM mes_product_storage ps
+            LEFT JOIN mes_work_order wo ON ps.work_order_id = wo.id
+            LEFT JOIN mes_employee emp ON ps.operator_id = emp.id
+            LEFT JOIN mes_storage_out so ON so.product_sn = ps.product_sn
+            WHERE so.id IS NULL
+              AND (#{keyword} IS NULL OR #{keyword} = ''
+                OR ps.product_sn LIKE CONCAT('%', #{keyword}, '%')
+                OR IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%')
+                OR IFNULL(wo.product_model,'') LIKE CONCAT('%', #{keyword}, '%')
+                OR IFNULL(ps.location_code,'') LIKE CONCAT('%', #{keyword}, '%')
+                OR CAST(ps.id AS CHAR) = #{keyword})
+            ORDER BY ps.id DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<ProductStorage> availableForOut(@Param("keyword") String keyword, @Param("offset") int offset, @Param("limit") int limit);
+
+    @Select("""
+            SELECT ps.id, ps.product_sn AS productSn, ps.work_order_id AS workOrderId, wo.order_no AS orderNo, wo.product_model AS productModel, ps.location_code AS locationCode,
+                   ps.operator_id AS operatorId, emp.emp_name AS operatorName, ps.storage_time AS storageTime, ps.create_time AS createTime, ps.update_time AS updateTime
             FROM mes_product_storage ps
             LEFT JOIN mes_work_order wo ON ps.work_order_id = wo.id
             LEFT JOIN mes_employee emp ON ps.operator_id = emp.id

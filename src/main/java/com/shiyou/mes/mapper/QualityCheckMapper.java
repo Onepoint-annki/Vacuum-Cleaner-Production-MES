@@ -9,7 +9,7 @@ import java.util.Map;
 @Mapper
 public interface QualityCheckMapper {
     @Select("""
-            SELECT qc.id, qc.product_sn, qc.work_order_id, wo.order_no, qc.inspector_id, emp.emp_name AS inspector_name,
+            SELECT qc.id, qc.product_sn, qc.work_order_id, wo.order_no, wo.product_model, qc.inspector_id, emp.emp_name AS inspector_name,
                    qc.result, qc.check_qty, qc.pass_qty, qc.fail_qty, qc.defect_desc, qc.check_type, qc.original_check_id, qc.rework_task_id,
                    CASE WHEN qc.rework_task_id IS NULL THEN NULL ELSE CONCAT('RW', LPAD(qc.rework_task_id, 6, '0')) END AS rework_no,
                    CASE WHEN gen_rt.id IS NULL THEN NULL ELSE CONCAT('RW', LPAD(gen_rt.id, 6, '0')) END AS generated_rework_no,
@@ -35,8 +35,37 @@ public interface QualityCheckMapper {
     List<QualityCheck> list(@Param("keyword") String keyword, @Param("queryField") String queryField, @Param("workOrderId") Long workOrderId,
                             @Param("result") Integer result, @Param("offset") int offset, @Param("limit") int limit);
 
+
     @Select("""
-            SELECT qc.id, qc.product_sn, qc.work_order_id, wo.order_no, qc.inspector_id, emp.emp_name AS inspector_name,
+            SELECT qc.id, qc.product_sn, qc.work_order_id, wo.order_no, wo.product_model, qc.inspector_id, emp.emp_name AS inspector_name,
+                   qc.result, qc.check_qty, qc.pass_qty, qc.fail_qty, qc.defect_desc, qc.check_type, qc.original_check_id, qc.rework_task_id,
+                   CASE WHEN qc.rework_task_id IS NULL THEN NULL ELSE CONCAT('RW', LPAD(qc.rework_task_id, 6, '0')) END AS rework_no,
+                   qc.check_time, qc.create_time, qc.update_time
+            FROM mes_quality_check qc
+            INNER JOIN (
+                SELECT product_sn, MAX(id) AS latest_id
+                FROM mes_quality_check
+                GROUP BY product_sn
+            ) latest ON latest.latest_id = qc.id
+            LEFT JOIN mes_work_order wo ON qc.work_order_id = wo.id
+            LEFT JOIN mes_employee emp ON qc.inspector_id = emp.id
+            LEFT JOIN mes_product_storage ps ON ps.product_sn = qc.product_sn
+            WHERE qc.result = 1
+              AND ps.id IS NULL
+              AND (#{keyword} IS NULL OR #{keyword} = ''
+                OR (#{queryField} = 'all' AND (qc.product_sn LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%') OR IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%')))
+                OR (#{queryField} = 'productSn' AND qc.product_sn LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'orderNo' AND IFNULL(wo.order_no,'') LIKE CONCAT('%', #{keyword}, '%'))
+                OR (#{queryField} = 'inspectorName' AND IFNULL(emp.emp_name,'') LIKE CONCAT('%', #{keyword}, '%'))
+              )
+            ORDER BY qc.id DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<QualityCheck> listQualifiedNotStored(@Param("keyword") String keyword, @Param("queryField") String queryField,
+                                              @Param("offset") int offset, @Param("limit") int limit);
+
+    @Select("""
+            SELECT qc.id, qc.product_sn, qc.work_order_id, wo.order_no, wo.product_model, qc.inspector_id, emp.emp_name AS inspector_name,
                    qc.result, qc.check_qty, qc.pass_qty, qc.fail_qty, qc.defect_desc, qc.check_type, qc.original_check_id, qc.rework_task_id,
                    CASE WHEN qc.rework_task_id IS NULL THEN NULL ELSE CONCAT('RW', LPAD(qc.rework_task_id, 6, '0')) END AS rework_no,
                    CASE WHEN gen_rt.id IS NULL THEN NULL ELSE CONCAT('RW', LPAD(gen_rt.id, 6, '0')) END AS generated_rework_no,

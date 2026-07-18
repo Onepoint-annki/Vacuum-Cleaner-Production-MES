@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="page-header">
-      <div><h2 class="page-title">设备管理</h2><p class="page-desc">维护设备台账和运行状态</p></div>
+      <div><h2 class="page-title">设备管理</h2></div>
       <el-button v-if="isAdmin" type="primary" @click="openAdd">新增设备</el-button>
     </div>
     <el-card class="page-card">

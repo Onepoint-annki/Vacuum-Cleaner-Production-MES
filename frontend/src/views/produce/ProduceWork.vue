@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <div class="page-header"><div><h2 class="page-title">工序报工</h2><p class="page-desc">普通生产与返工任务统一在此报工；返工任务选择后自动带入原工单和产品SN</p></div><el-button @click="loadAll">刷新</el-button></div>
+    <div class="page-header"><div><h2 class="page-title">工序报工</h2></div><el-button @click="loadAll">刷新</el-button></div>
     <div class="two-col">
       <el-card header="开始生产">
         <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
