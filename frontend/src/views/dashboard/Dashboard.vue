@@ -9,7 +9,7 @@
     <div class="stat-grid">
       <div class="stat-card dashboard-link" v-for="item in cards" :key="item.type" @click="goDetail(item.type)">
         <div class="stat-label">{{ item.label }}</div>
-        <div class="stat-value">{{ item.value }}</div><div class="stat-hint">点击查看详情</div>
+        <div class="stat-value">{{ item.value }}</div>
       </div>
     </div>
     <div class="chart-row">
@@ -86,4 +86,4 @@ async function load(){ data.value = await getDashboardSummary() || {}; render() 
 onMounted(()=>{ load(); window.addEventListener('resize', resizeCharts) })
 onBeforeUnmount(()=>{ window.removeEventListener('resize', resizeCharts); barChart?.dispose() })
 </script>
-<style scoped>.chart-row{margin-top:16px}.chart{height:390px}.dashboard-link{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.dashboard-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.12)}.stat-hint{margin-top:8px;color:#94a3b8;font-size:12px}</style>
+<style scoped>.chart-row{margin-top:16px}.chart{height:390px}.dashboard-link{cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.dashboard-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.12)}</style>
